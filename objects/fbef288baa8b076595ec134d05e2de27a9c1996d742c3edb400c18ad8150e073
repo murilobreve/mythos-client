@@ -1,0 +1,48 @@
+﻿momento;camada;t_ms;escala;opacidade;x_sqm;y_sqm;rotacao_graus;luz;suavizacao
+acerto;acerto_nucleo;0;0.41600000000000004;0;0;0;0;0;saida
+acerto;acerto_nucleo;35;0.9099999999999999;1;0;0;0;0;saida
+acerto;acerto_nucleo;120;1.3;0.9;0;0;5;0;saida
+acerto;acerto_nucleo;230;1.4300000000000002;0;0;0.12;10;0;saida
+acerto;(luz do mapa);0;1;0;0;0;0;0;saida
+acerto;(luz do mapa);35;1;1;0;0;0;6;saida
+acerto;(luz do mapa);120;1;0.7;0;0;0;4.199999999999999;saida
+acerto;(luz do mapa);600;1;0;0;0;0;0;saida
+prende;raizes_crescendo;0;1.1199999999999999;0;0;0;0;0;saida
+prende;raizes_crescendo;70;1.4;1;0;0;0;0;saida
+prende;raizes_crescendo;250;1.4;1;0;0;0.0;0;saida
+prende;raizes_crescendo;500;1.4;1;0;0;0.0;0;saida
+prende;raizes_crescendo;540;1.4;1;0;0;0;0;saida
+prende;raizes_crescendo;600;1.3299999999999998;0;0;0;0;0;saida
+preso;raizes_presas;0;1.1199999999999999;0;0;0;0;0;saida
+preso;raizes_presas;70;1.4;1;0;0;0;0;saida
+preso;raizes_presas;250;1.456;0.8;0;0;0.0;0;saida
+preso;raizes_presas;500;1.4;1;0;0;0.0;0;saida
+preso;raizes_presas;750;1.456;0.8;0;0;0.0;0;saida
+preso;raizes_presas;1000;1.4;1;0;0;0.0;0;saida
+preso;raizes_presas;1250;1.456;0.8;0;0;0.0;0;saida
+preso;raizes_presas;1500;1.4;1;0;0;0.0;0;saida
+preso;raizes_presas;1750;1.456;0.8;0;0;0.0;0;saida
+preso;raizes_presas;1940;1.4;1;0;0;0;0;saida
+preso;raizes_presas;2000;1.3299999999999998;0;0;0;0;0;saida
+solta;raizes_soltando;0;1.1199999999999999;0;0;0;0;0;saida
+solta;raizes_soltando;70;1.4;1;0;0;0;0;saida
+solta;raizes_soltando;250;1.4;1;0;0;0.0;0;saida
+solta;raizes_soltando;420;1.4;1;0;0;0;0;saida
+solta;raizes_soltando;480;1.3299999999999998;0;0;0;0;0;saida
+erro;broto;0;0.96;0;0;0;0;0;saida
+erro;broto;70;1.2;1;0;0;0;0;saida
+erro;broto;250;1.2;1;0;0;0.0;0;saida
+erro;broto;500;1.2;1;0;0;0.0;0;saida
+erro;broto;580;1.2;1;0;0;0;0;saida
+erro;broto;640;1.14;0;0;0;0;0;saida
+erupção;erupcao_chao;0;1;0;0;0;0;;-
+erupção;erupcao_chao;90;1;1;0;0;0;;linear
+erupção;erupcao_chao;2500;1;1;0;0;0;;linear
+erupção;erupcao_chao;2800;1;0;0;0;0;;linear
+erupção;erupcao_raizes;0;1;1;0;0;0;;-
+erupção;erupcao_raizes;250;1;1;0;0;0;;linear
+erupção;erupcao_raizes;450;1;0;0;0;0;;linear
+erupção;erupcao_brilho;0;1;0;0;0;0;;-
+erupção;erupcao_brilho;85;1;0.9;0;0;0;;linear
+erupção;erupcao_brilho;300;1;0;0;0;0;;linear
+erupção;(tremor);0;;;;;;leve;-

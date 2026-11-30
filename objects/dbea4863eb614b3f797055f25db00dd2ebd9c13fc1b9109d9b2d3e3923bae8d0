@@ -1,0 +1,29 @@
+﻿momento;camada;t_ms;escala;opacidade;x_sqm;y_sqm;rotacao_graus;luz;suavizacao
+saída;saida_vulto;0;0.384;0;0;0;0;0;saida
+saída;saida_vulto;35;0.84;1;0;0;0;0;saida
+saída;saida_vulto;120;1.2;0.9;0;0;5;0;saida
+saída;saida_vulto;850;1.32;0;0;0.12;10;0;saida
+avanço;rastro;0;0.01;0;0;0;0;0;linear
+avanço;rastro;35;0.3;1;0.2;0;0;0;linear
+avanço;rastro;110.0;0.8;1;2.1;0;0;0;linear
+avanço;rastro;220;1;0;3.5;0;0;0;linear
+chegada;chegada_anel;0;0.384;0;0;0;0;0;saida
+chegada;chegada_anel;35;0.84;1;0;0;0;0;saida
+chegada;chegada_anel;120;1.2;0.9;0;0;5;0;saida
+chegada;chegada_anel;900;1.32;0;0;0.12;10;0;saida
+chegada;chegada_flash;0;0.44799999999999995;0;0;0;0;0;saida
+chegada;chegada_flash;35;0.9799999999999999;1;0;0;0;0;saida
+chegada;chegada_flash;120;1.4;0.9;0;0;5;0;saida
+chegada;chegada_flash;200;1.54;0;0;0.12;10;0;saida
+chegada;(luz do mapa);0;1;0;0;0;0;0;saida
+chegada;(luz do mapa);35;1;1;0;0;0;5;saida
+chegada;(luz do mapa);120;1;0.7;0;0;0;3.5;saida
+chegada;(luz do mapa);700;1;0;0;0;0;0;saida
+chegada;chegada_onda;0;0.2;0;0;0;0;;-
+chegada;chegada_onda;40;0.35;0.9;0;0;0;;saida
+chegada;chegada_onda;180;1;0.9;0;0;0;;saida_forte
+chegada;chegada_onda;450;1.08;0;0;0;0;;entrada
+chegada;chegada_onda_brilho;0;0.2;0;0;0;0;;-
+chegada;chegada_onda_brilho;60;0.6;0.8;0;0;0;;saida
+chegada;chegada_onda_brilho;300;1.05;0;0;0;0;;entrada
+chegada;(tremor);0;;;;;;;leve 120 ms
