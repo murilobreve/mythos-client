@@ -1,0 +1,1295 @@
+TaskTab < BrevesTab
+  size: 130 24
+  anchors.top: parent.top
+
+// progress bar: dark track, coloured fill, text on top
+TaskBar < UIWidget
+  height: 18
+  background-color: #363636
+  border-width: 1
+  border-color: #272727
+  phantom: true
+
+  UIWidget
+    id: fill
+    anchors.left: parent.left
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    margin: 1
+    width: 1
+    background-color: #4f9e36
+    phantom: true
+
+  Label
+    id: value
+    anchors.fill: parent
+    text-align: center
+    font: verdana-11px-antialised
+    color: #ffffff
+    phantom: true
+
+// one monster of a species task, its name on hover
+TaskSpeciesCell < BrevesCell
+  size: 36 36
+
+  UICreature
+    id: creature
+    anchors.centerIn: parent
+    size: 34 34
+    creature-size: 34
+    phantom: true
+
+// The stopwatch of a timed task (Heroico, Mythos), on its card: the step,
+// the time left in large figures, what happens at zero and a bar of the time
+// left. A Normal task says it has no clock. Orange in the last 5 minutes,
+// red in the last one (hunttasks.lua: renderClock).
+TaskClockBox < BrevesCell
+  size: 210 84
+  phantom: true
+
+  Label
+    id: caption
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 14
+    text-align: center
+    font: verdana-11px-antialised
+    color: #c0c0c0
+    phantom: true
+
+  Label
+    id: time
+    anchors.top: caption.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    height: 18
+    text-align: center
+    font: Verdana Bold-13px
+    color: #ffffff
+    phantom: true
+
+  Label
+    id: note
+    anchors.top: time.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 4 4 0 4
+    height: 26
+    text-align: center
+    text-wrap: true
+    font: verdana-11px-antialised
+    color: #909090
+    phantom: true
+
+  UIWidget
+    id: fill
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin: 0 1 1 1
+    height: 3
+    width: 1
+    background-color: #c0c0c0
+    phantom: true
+
+// the title sits in the section strip, above the padding
+TaskCard < BrevesSection
+  padding: 22 8 8 8
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: -19
+    height: 14
+    text-align: center
+    font: verdana-11px-monochrome
+    color: #dfdfdf
+
+  BrevesCell
+    id: portrait
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 4
+    size: 84 84
+    phantom: true
+
+  UICreature
+    id: creature
+    anchors.centerIn: portrait
+    size: 80 80
+    creature-size: 80
+    phantom: true
+
+  TaskClockBox
+    id: clock
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 4
+    visible: false
+
+  Label
+    id: name
+    anchors.top: creature.top
+    anchors.left: creature.right
+    anchors.right: clock.left
+    margin-top: 10
+    margin-left: 10
+    height: 16
+    color: #ffffff
+
+  Label
+    id: info
+    anchors.top: name.bottom
+    anchors.left: name.left
+    anchors.right: clock.left
+    margin-top: 4
+    margin-right: 8
+    height: 28
+    text-wrap: true
+    font: verdana-11px-monochrome
+    color: #c0c0c0
+
+  Label
+    id: badge
+    anchors.top: info.bottom
+    anchors.left: name.left
+    anchors.right: clock.left
+    margin-top: 4
+    height: 14
+    color: #dfdfdf
+
+  TaskBar
+    id: bar
+    anchors.top: portrait.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+
+  Label
+    id: reward
+    anchors.top: bar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    height: 48
+    text-wrap: true
+    color: #c0c0c0
+
+  Label
+    id: extra
+    anchors.top: reward.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 30
+    text-wrap: true
+    font: verdana-11px-monochrome
+    color: #909090
+
+  // a species task: every monster that counts, side by side
+  Panel
+    id: species
+    anchors.top: extra.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 36
+    visible: false
+    layout:
+      type: horizontalBox
+      spacing: 4
+
+  MythosPrimaryButton
+    id: action
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    size: 150 24
+
+  // no task today yet: the card is this button (hunttasks.lua: renderDaily)
+  MythosPrimaryButton
+    id: take
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 34
+    size: 250 46
+    font: Verdana Bold-11px
+    visible: false
+
+  MythosButton
+    id: action2
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    size: 150 24
+    visible: false
+
+  // the free task: the monsters to pick from, over the card's other parts
+  // (hunttasks.lua: renderPicker). Left the monsters, right the difficulty
+  // (a TaskDegreeCard each: what it asks and pays), what the pick means in
+  // plain words, what a timed task risks, and the button.
+  Panel
+    id: picker
+    anchors.fill: parent
+    visible: false
+
+    MythosTextEdit
+      id: search
+      anchors.top: parent.top
+      anchors.left: parent.left
+      width: 330
+      !placeholder: tr('Type to search')
+      @onTextChange: modules.game_hunttasks.onPickerSearch()
+
+    // past the day's count: what the next tasks pay. It lies over the top of
+    // the list's place; renderPicker moves the list and its bar down by it
+    // (their margin-top) while it shows
+    Label
+      id: dayNote
+      anchors.top: search.bottom
+      anchors.left: search.left
+      anchors.right: search.right
+      margin-top: 3
+      height: 28
+      text-wrap: true
+      font: verdana-11px-antialised
+      color: #f7a55f
+      visible: false
+
+    // (the bar ends where the search ends; the list ends at the bar)
+    MythosScrollBar
+      id: scroll
+      anchors.top: search.bottom
+      anchors.right: search.right
+      anchors.bottom: parent.bottom
+      margin-top: 4
+      step: 36
+      pixels-scroll: true
+
+    TaskList
+      id: list
+      anchors.top: search.bottom
+      anchors.left: parent.left
+      anchors.right: scroll.left
+      anchors.bottom: parent.bottom
+      margin-top: 4
+      focusable: false
+      vertical-scrollbar: scroll
+
+    BrevesNote
+      id: empty
+      anchors.centerIn: list
+      text-auto-resize: true
+      text-wrap: false
+      visible: false
+
+    // the right column: the monster picked and "escolha a dificuldade"
+    Label
+      id: sideTitle
+      anchors.top: parent.top
+      anchors.left: search.right
+      anchors.right: parent.right
+      margin-left: 12
+      height: 20
+      font: verdana-11px-antialised
+      color: #ffffff
+
+    // the steps of a free task, a TaskDegreeCard each (hunttasks.lua:
+    // renderDegrees); hidden for a server that sends none
+    Panel
+      id: degrees
+      anchors.top: sideTitle.bottom
+      anchors.left: sideTitle.left
+      anchors.right: parent.right
+      margin-top: 2
+      height: 92
+      layout:
+        type: horizontalBox
+        spacing: 4
+
+    // what the chosen monster asks for and pays, in the chosen step
+    Label
+      id: info
+      anchors.top: degrees.bottom
+      anchors.left: sideTitle.left
+      anchors.right: parent.right
+      anchors.bottom: warn.top
+      margin-top: 6
+      margin-bottom: 2
+      text-wrap: true
+      font: verdana-11px-antialised
+      color: #c0c0c0
+
+    // what a timed task risks, said before it is taken
+    Label
+      id: warn
+      anchors.left: sideTitle.left
+      anchors.right: parent.right
+      anchors.bottom: start.top
+      margin-bottom: 6
+      height: 28
+      text-wrap: true
+      font: verdana-11px-antialised
+      color: #f7a55f
+
+    MythosButton
+      id: cancel
+      anchors.bottom: parent.bottom
+      anchors.left: sideTitle.left
+      size: 110 22
+      !text: tr('Cancel')
+      visible: false
+
+    MythosPrimaryButton
+      id: start
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      size: 170 22
+
+// a monster of the free task's picker: its picture, name, level and kills,
+// and the Hunt Points it pays
+TaskChoice < BrevesRow
+  height: 36
+
+  UIWidget
+    id: frame
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 1
+    size: 34 34
+    image-source: /images/ui/item
+    phantom: true
+
+  UICreature
+    id: creature
+    anchors.centerIn: frame
+    size: 32 32
+    creature-size: 32
+    phantom: true
+
+  Label
+    id: points
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    text-auto-resize: true
+    font: verdana-11px-antialised
+    color: #c0c0c0
+    phantom: true
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.left: frame.right
+    anchors.right: points.left
+    margin-top: 3
+    margin-left: 6
+    margin-right: 4
+    height: 14
+    font: verdana-11px-antialised
+    color: #c0c0c0
+    phantom: true
+
+  Label
+    id: info
+    anchors.top: name.bottom
+    anchors.left: name.left
+    anchors.right: points.left
+    margin-top: 2
+    margin-right: 4
+    height: 14
+    font: verdana-11px-antialised
+    color: #909090
+    phantom: true
+
+TaskChoiceEven < TaskChoice
+  background-color: #ffffff0a
+
+// a step of the free task in the picker (Normal, Heroico, Mythos): the chosen
+// one is pressed in and its name takes the ladder's colour, the Bosses
+// window's (a colour set from Lua is lost at the next hover)
+TaskDegree < MythosTab
+  size: 110 20
+
+TaskDegreeNormal < TaskDegree
+  $checked:
+    color: #e8c77a
+
+TaskDegreeHeroic < TaskDegree
+  $checked:
+    color: #b9a3ff
+
+TaskDegreeMythic < TaskDegree
+  $checked:
+    color: #ff7b7b
+
+// a step as a card of the free task's chooser: its name in the ladder's
+// colour, what it asks (the clock, no death) and what it pays (Hunt Points,
+// the monster's seal); the chosen one pressed in (hunttasks.lua)
+TaskDegreeCard < MythosTab
+  height: 92
+  text: ''
+  border-width: 0
+  border-color: #ffffff
+
+  $checked:
+    border-width: 2
+    border-color: #ffffff
+
+  $disabled:
+    opacity: 0.6
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 14
+    text-align: center
+    font: Verdana Bold-11px
+    phantom: true
+
+  Label
+    id: ask
+    anchors.top: name.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    height: 28
+    text-align: center
+    text-wrap: true
+    font: verdana-11px-antialised
+    color: #c0c0c0
+    phantom: true
+
+  Label
+    id: pay
+    anchors.top: ask.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 14
+    text-align: center
+    font: verdana-11px-antialised
+    color: #ffffff
+    phantom: true
+
+  Label
+    id: seal
+    anchors.top: pay.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 14
+    text-align: center
+    font: verdana-11px-antialised
+    color: #909090
+    phantom: true
+
+// The current Linked step, on top of the Linked Tasks page: its monster, the
+// stopwatch when it is taken timed, the kills, the reward at the step chosen,
+// the row to take it as Normal / Heroico / Mythos with what that asks and
+// pays, and the hunt teleport (hunttasks.lua: renderTrailCurrent)
+TrailCurrent < BrevesSection
+  height: 238
+
+  BrevesCell
+    id: portrait
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 64 64
+    phantom: true
+
+  UICreature
+    id: creature
+    anchors.centerIn: portrait
+    size: 62 62
+    creature-size: 62
+    phantom: true
+
+  TaskClockBox
+    id: clock
+    anchors.top: parent.top
+    anchors.right: parent.right
+    size: 210 64
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.left: portrait.right
+    anchors.right: clock.left
+    margin-left: 10
+    margin-right: 8
+    height: 16
+    color: #ffffff
+
+  Label
+    id: info
+    anchors.top: name.bottom
+    anchors.left: name.left
+    anchors.right: name.right
+    margin-top: 2
+    height: 28
+    text-wrap: true
+    font: verdana-11px-monochrome
+    color: #c0c0c0
+
+  Label
+    id: badge
+    anchors.top: info.bottom
+    anchors.left: name.left
+    anchors.right: name.right
+    margin-top: 2
+    height: 14
+    font: verdana-11px-antialised
+    color: #909090
+
+  TaskBar
+    id: bar
+    anchors.top: portrait.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+
+  Label
+    id: reward
+    anchors.top: bar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 28
+    text-wrap: true
+    font: verdana-11px-antialised
+    color: #c0c0c0
+
+  Label
+    id: degreeCaption
+    anchors.top: reward.bottom
+    anchors.left: parent.left
+    margin-top: 6
+    height: 22
+    text-auto-resize: true
+    font: verdana-11px-antialised
+    color: #909090
+    !text: tr('Fazer esta etapa como:')
+
+  Panel
+    id: degrees
+    anchors.top: degreeCaption.top
+    anchors.left: degreeCaption.right
+    margin-left: 8
+    size: 272 22
+    layout:
+      type: horizontalBox
+      spacing: 4
+
+  MythosButton
+    id: go
+    anchors.top: degreeCaption.top
+    anchors.right: parent.right
+    size: 120 22
+
+  MythosPrimaryButton
+    id: retake
+    anchors.top: degreeCaption.top
+    anchors.right: go.left
+    margin-right: 6
+    size: 170 22
+
+  Label
+    id: desc
+    anchors.top: degreeCaption.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 28
+    text-wrap: true
+    font: verdana-11px-antialised
+    color: #c0c0c0
+
+  // the step's relics (taskboss.lua: TaskBuild.linked), and its open offer
+  MythosButton
+    id: relicPick
+    anchors.top: desc.bottom
+    anchors.right: parent.right
+    margin-top: 2
+    size: 120 20
+    visible: false
+
+  Label
+    id: relics
+    anchors.top: relicPick.top
+    anchors.left: parent.left
+    anchors.right: relicPick.left
+    margin-right: 6
+    height: 20
+    text-align: left
+    font: verdana-11px-antialised
+    color: #c8b070
+
+// the tasks running, over the map's top left (hunttasks.lua: tracker): a
+// line per task and, for a timed one, its stopwatch; a click opens its page
+TaskTrackerBox < UIWidget
+  width: 210
+  height: 20
+  focusable: false
+  background-color: #00000066
+  border-width: 1
+  border-color: #00000088
+  padding: 4 6 4 6
+  layout:
+    type: verticalBox
+    fit-children: true
+    spacing: 1
+
+TaskTrackerLine < Label
+  height: 14
+  font: verdana-11px-rounded
+  color: #e0c060
+  phantom: true
+
+TaskTrackerClock < Label
+  height: 18
+  font: Verdana Bold-13px
+  color: #ffffff
+  phantom: true
+
+// one reward of a Trail step: its icon and how much (hunttasks.lua:
+// addReward); an item reward is a TrailRewardItem
+TrailReward < UIWidget
+  height: 16
+  phantom: true
+  text-align: left
+  text-offset: 17 0
+  icon-align: left
+  icon-offset: 0 0
+  font: verdana-11px-monochrome
+  color: #dfdfdf
+
+TrailRewardItem < UIItem
+  size: 22 22
+  virtual: true
+
+// a Trail step: its number, picture, name, then "Level - kills" and its
+// rewards with their icons; the status (and the hunt button) on the right
+TrailRow < BrevesRow
+  height: 42
+  padding: 2
+
+  Label
+    id: index
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    width: 34
+    text-align: center
+    color: #909090
+    phantom: true
+
+  UICreature
+    id: creature
+    anchors.left: index.right
+    anchors.verticalCenter: parent.verticalCenter
+    size: 36 36
+    creature-size: 36
+    phantom: true
+
+  MythosButton
+    id: go
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    size: 120 24
+    visible: false
+
+  Label
+    id: status
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    width: 150
+    text-align: right
+    color: #909090
+    phantom: true
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.left: creature.right
+    anchors.right: status.left
+    margin-top: 4
+    margin-left: 8
+    height: 14
+    color: #dfdfdf
+    phantom: true
+
+  Label
+    id: info
+    anchors.top: name.bottom
+    anchors.left: name.left
+    margin-top: 4
+    width: 130
+    height: 16
+    font: verdana-11px-monochrome
+    color: #909090
+    phantom: true
+
+  Panel
+    id: rewards
+    anchors.top: info.top
+    anchors.left: info.right
+    anchors.right: status.left
+    height: 18
+    phantom: true
+    layout:
+      type: horizontalBox
+      spacing: 10
+// task shop, drawn like the Store: offer rows on the left, the chosen
+// offer on the right (images from game_store)
+ShopPanelDark < UIWidget
+  image-source: /images/ui/textedit
+  image-border: 1
+
+ShopPanelLight < UIWidget
+  image-source: /images/ui/panel_flat
+  image-border: 1
+
+ShopImageBox < UIWidget
+  border-width: 1
+  border-color: #272727
+  background-color: #363636
+  phantom: true
+
+  UIItem
+    id: item
+    anchors.centerIn: parent
+    size: 56 56
+    virtual: true
+    phantom: true
+
+  UIWidget
+    id: icon
+    anchors.centerIn: parent
+    size: 32 32
+    phantom: true
+    visible: false
+
+  UICreature
+    id: creature
+    anchors.centerIn: parent
+    size: 64 64
+    creature-size: 64
+    phantom: true
+    visible: false
+
+// price box with the Hunt Points icon, like the Store's coin box
+ShopPrice < ShopPanelDark
+  size: 104 20
+  phantom: true
+  text-align: center
+  text-offset: -6 0
+  font: verdana-11px-antialised
+  color: #dfdfdf
+  icon: /game_brevespanel/images/tasks
+  icon-align: right
+  icon-offset: -4 0
+
+ShopOffer < ShopPanelLight
+  height: 78
+  focusable: true
+  $hover !focus:
+    image-source: /images/ui/2pixel_up_frame_borderimage
+    image-border: 3
+  $focus:
+    image-source: /images/ui/2pixel_up_frame_borderimage
+    image-border: 3
+
+  ShopImageBox
+    id: image
+    size: 64 64
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin: 7 0 0 7
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.left: image.right
+    anchors.right: parent.right
+    margin: 10 8 0 8
+    text-align: center
+    font: verdana-11px-antialised
+    color: #dfdfdf
+    phantom: true
+
+  Label
+    id: count
+    anchors.left: image.right
+    anchors.verticalCenter: price.verticalCenter
+    margin-left: 12
+    text-auto-resize: true
+    font: verdana-11px-antialised
+    color: #dfdfdf
+    phantom: true
+
+  ShopPrice
+    id: price
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 8 12 0
+
+ShopDescLine < Label
+  font: verdana-11px-antialised
+  color: #dfdfdf
+  text-wrap: true
+  text-auto-resize: true
+
+// a cell of a chest's strip of prizes (hunttasks.lua, chests): the prize's
+// picture over a bar of its tier's colour, as the grades of the rarity
+// windows; the cell the strip stopped on gets that colour on its border
+ChestCell < UIWidget
+  size: 46 46
+  background-color: #363636
+  border-width: 1
+  border-color: #272727
+
+  UIItem
+    id: item
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5
+    size: 32 32
+    virtual: true
+    phantom: true
+
+  UIWidget
+    id: icon
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5
+    size: 32 32
+    phantom: true
+    visible: false
+
+  UIWidget
+    id: bar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 1 1 1
+    height: 4
+    background-color: #c0c0c0
+    phantom: true
+
+TaskList < BrevesList
+  focusable: false
+
+MythosWindow
+  id: huntTasksWindow
+  size: 760 560
+  @onEscape: modules.game_hunttasks.hide()
+
+  TaskTab
+    id: tasksTab
+    anchors.left: parent.left
+    !text: tr('Task livre')
+    @onClick: modules.game_hunttasks.selectTab('tasks')
+
+  TaskTab
+    id: trailTab
+    anchors.left: prev.right
+    margin-left: 4
+    !text: tr('Linked Tasks')
+    @onClick: modules.game_hunttasks.selectTab('trail')
+
+  TaskTab
+    id: shopTab
+    anchors.left: prev.right
+    margin-left: 4
+    !text: tr('Loja')
+    @onClick: modules.game_hunttasks.selectTab('shop')
+
+  // the section name when the window opens from a panel row
+  Label
+    id: sectionIntro
+    anchors.left: parent.left
+    anchors.verticalCenter: tasksTab.verticalCenter
+    text-auto-resize: true
+    font: verdana-11px-antialised
+    color: #dfdfdf
+    visible: false
+
+  Label
+    id: points
+    anchors.right: parent.right
+    anchors.verticalCenter: tasksTab.verticalCenter
+    text-auto-resize: true
+    color: #dfdfdf
+
+  MythosSeparator
+    id: topSep
+    anchors.top: tasksTab.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+
+  // ---------------------------------------------------------------- tasks
+  Panel
+    id: tasksPanel
+    anchors.top: topSep.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: message.top
+    margin-top: 8
+    margin-bottom: 6
+
+    TaskCard
+      id: dailyCard
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 300
+
+    Label
+      id: streakTitle
+      anchors.top: dailyCard.bottom
+      anchors.left: parent.left
+      margin-top: 10
+      text-auto-resize: true
+      font: verdana-11px-monochrome
+      color: #c0c0c0
+
+    Panel
+      id: streakDots
+      anchors.top: streakTitle.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4
+      height: 22
+      layout:
+        type: horizontalBox
+        spacing: 4
+
+    Label
+      id: help
+      anchors.top: streakDots.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 8
+      text-wrap: true
+      font: verdana-11px-monochrome
+      color: #909090
+
+  // ---------------------------------------------------------------- trail
+  Panel
+    id: trailPanel
+    anchors.fill: tasksPanel
+    visible: false
+
+    TrailCurrent
+      id: current
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    Label
+      id: summary
+      anchors.top: current.bottom
+      anchors.left: parent.left
+      margin-top: 8
+      anchors.right: legend.left
+      height: 30
+      text-wrap: true
+      font: verdana-11px-monochrome
+      color: #c0c0c0
+
+    // what each reward icon of the rows is (hunttasks.lua: fillLegend)
+    Panel
+      id: legend
+      anchors.top: current.bottom
+      anchors.right: parent.right
+      margin-top: 14
+      height: 18
+      width: 420
+      phantom: true
+      layout:
+        type: horizontalBox
+        spacing: 12
+
+    TaskList
+      id: list
+      anchors.top: summary.bottom
+      anchors.left: parent.left
+      anchors.right: scroll.left
+      anchors.bottom: parent.bottom
+      margin-top: 4
+      vertical-scrollbar: scroll
+
+    MythosScrollBar
+      id: scroll
+      anchors.top: summary.bottom
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-top: 4
+      step: 40
+      pixel-scroll: true
+
+  // ---------------------------------------------------------------- shop
+  Panel
+    id: shopPanel
+    anchors.fill: tasksPanel
+    visible: false
+
+    Label
+      id: summary
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 18
+      font: verdana-11px-antialised
+      color: #dfdfdf
+
+    ShopPanelDark
+      id: listBox
+      anchors.top: summary.bottom
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-top: 4
+      width: 330
+      padding: 4
+
+      ScrollablePanel
+        id: list
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: shopScroll.left
+        anchors.bottom: parent.bottom
+        margin-right: 2
+        vertical-scrollbar: shopScroll
+        layout:
+          type: verticalBox
+          spacing: 3
+
+      MythosScrollBar
+        id: shopScroll
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        step: 81
+        pixel-scroll: true
+
+    ShopPanelDark
+      id: details
+      anchors.top: listBox.top
+      anchors.left: listBox.right
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-left: 6
+      padding: 10
+
+      ShopImageBox
+        id: image
+        anchors.top: parent.top
+        anchors.left: parent.left
+        size: 96 96
+
+      Label
+        id: name
+        anchors.top: parent.top
+        anchors.left: image.right
+        anchors.right: parent.right
+        margin-left: 12
+        text-align: center
+        font: verdana-11px-antialised
+        color: #ffffff
+
+      MythosPrimaryButton
+        id: buy
+        anchors.top: name.bottom
+        anchors.horizontalCenter: name.horizontalCenter
+        margin-top: 10
+        size: 120 24
+        !text: tr('Comprar')
+
+      ShopPrice
+        id: price
+        anchors.top: buy.bottom
+        anchors.horizontalCenter: buy.horizontalCenter
+        margin-top: 6
+        width: 120
+
+      MythosComboBox
+        id: options
+        anchors.top: price.bottom
+        anchors.left: image.right
+        anchors.right: parent.right
+        margin-top: 8
+        margin-left: 12
+        height: 20
+        visible: false
+
+      // how many of the offer to buy at once (up to what the points pay)
+      Panel
+        id: quantity
+        anchors.top: image.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 9
+        height: 22
+
+        Label
+          id: caption
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          font: verdana-11px-antialised
+          color: #c0c0c0
+          text-auto-resize: true
+          !text: tr('Quantidade')
+
+        MythosButton
+          id: minus
+          anchors.left: caption.right
+          anchors.verticalCenter: parent.verticalCenter
+          margin-left: 8
+          size: 22 22
+          text: -
+
+        MythosTextEdit
+          id: amount
+          anchors.left: minus.right
+          anchors.verticalCenter: parent.verticalCenter
+          margin-left: 4
+          width: 48
+          text-align: center
+          max-length: 3
+
+        MythosButton
+          id: plus
+          anchors.left: amount.right
+          anchors.verticalCenter: parent.verticalCenter
+          margin-left: 4
+          size: 22 22
+          text: +
+
+        MythosButton
+          id: max
+          anchors.left: plus.right
+          anchors.verticalCenter: parent.verticalCenter
+          margin-left: 6
+          size: 48 22
+          !text: tr('Máx')
+          !tooltip: tr('O máximo que os seus Hunt Points pagam')
+
+      // a chest's strip of prizes: it slides left until the prize is
+      // under the mark in the middle (shown for a chest, hidden otherwise)
+      ShopPanelDark
+        id: reel
+        anchors.top: image.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+        height: 56
+        clipping: true
+        visible: false
+
+        UIWidget
+          id: strip
+          anchors.top: parent.top
+          anchors.left: parent.left
+          margin-top: 5
+          margin-left: 4
+          height: 46
+          phantom: true
+          layout:
+            type: horizontalBox
+            spacing: 4
+
+        UIWidget
+          id: marker
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.horizontalCenter: parent.horizontalCenter
+          margin: 1 0 1 0
+          width: 2
+          background-color: #f1d399
+          phantom: true
+          visible: false
+
+      // what came out of the chest, in its tier's colour
+      Label
+        id: reelResult
+        anchors.top: reel.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 4
+        height: 16
+        text-align: center
+        font: verdana-11px-antialised
+        color: #dfdfdf
+        visible: false
+
+      ShopPanelLight
+        id: descBox
+        anchors.top: image.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-top: 40
+        padding: 8
+        layout:
+          type: verticalBox
+          spacing: 4
+
+  Label
+    id: message
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: bottomSep.top
+    margin-bottom: 6
+    height: 16
+    text-align: center
+
+  MythosSeparator
+    id: bottomSep
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: closeButton.top
+    margin-bottom: 8
+
+  Label
+    id: footer
+    anchors.left: parent.left
+    anchors.right: closeButton.left
+    anchors.verticalCenter: closeButton.verticalCenter
+    font: verdana-11px-monochrome
+    color: #909090
+
+  // the tasks over the map (TaskTrackerBox), on by default
+  CheckBox
+    id: trackerCheck
+    anchors.left: parent.left
+    anchors.verticalCenter: closeButton.verticalCenter
+    width: 260
+    font: verdana-11px-antialised
+    color: #c0c0c0
+    !text: tr('Mostrar as tasks no mapa')
+    @onCheckChange: modules.game_hunttasks.setTrackerOn(self:isChecked())
+
+  MythosButton
+    id: closeButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    size: 60 22
+    !text: tr('Fechar')
+    @onClick: modules.game_hunttasks.hide()
+
+StreakDot < UIWidget
+  size: 44 22
+  text-align: center
+  border-width: 1
+  border-color: #272727
+  background-color: #00000060
+  color: #707070
