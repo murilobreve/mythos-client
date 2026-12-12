@@ -1,0 +1,371 @@
+// The free task's relics and boss (taskboss.lua; the server's
+// scripts/hunt_tasks/08_boss.lua). Texts are set from the Lua file.
+
+// one relic held, or the place of one still to come
+TaskRelicCell < BrevesCell
+  size: 36 36
+
+  UIItem
+    id: item
+    anchors.centerIn: parent
+    size: 32 32
+    virtual: true
+    phantom: true
+
+  Label
+    id: mark
+    anchors.fill: parent
+    text-align: center
+    font: verdana-11px-monochrome
+    color: #707070
+    phantom: true
+
+// under the free task's card: the relics held, the next pick and the boss
+TaskBuildStrip < BrevesSection
+  height: 66
+  padding: 22 8 6 8
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: -19
+    height: 14
+    text-align: center
+    font: verdana-11px-monochrome
+    color: #dfdfdf
+
+  TaskRelicCell
+    id: relic1
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+  TaskRelicCell
+    id: relic2
+    anchors.top: parent.top
+    anchors.left: prev.right
+    margin-left: 4
+
+  Label
+    id: relicText
+    anchors.top: parent.top
+    anchors.left: relic2.right
+    anchors.bottom: relic2.bottom
+    margin-left: 8
+    width: 220
+    text-wrap: true
+    text-align: left
+    font: verdana-11px-monochrome
+    color: #c0c0c0
+
+  TaskRelicCell
+    id: chest
+    anchors.top: parent.top
+    anchors.left: relicText.right
+    margin-left: 8
+
+  Label
+    id: bossText
+    anchors.top: parent.top
+    anchors.left: chest.right
+    anchors.right: pick.left
+    anchors.bottom: chest.bottom
+    margin-left: 8
+    margin-right: 6
+    text-wrap: true
+    text-align: left
+    font: verdana-11px-monochrome
+    color: #c0c0c0
+
+  MythosPrimaryButton
+    id: pick
+    anchors.right: parent.right
+    anchors.verticalCenter: relic1.verticalCenter
+    size: 120 24
+    visible: false
+
+// one of the three relics of an offer: a sunken cell of the HUD kit
+// (data/styles/60-hud.otui). The quality's word in its corner carries the
+// colour: no frame until the mouse is over it (the frame colour taskboss.lua
+// sets is not drawn at border-width 0)
+TaskRelicOption < HudWell
+  size: 160 118
+  border-width: 0
+
+  $hover:
+    border-width: 1
+    border-color: #c0c0c0
+
+  HudPicture
+    id: item
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 4
+
+  // the quality the numbers were rolled with (none: fixed numbers)
+  HudLine
+    id: quality
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin: 2 4 0 0
+
+  HudTitle
+    id: name
+    anchors.top: item.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    text-align: center
+    text-auto-resize: false
+
+  HudText
+    id: gain
+    anchors.top: name.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 2 4 0 4
+    height: 28
+    text-align: center
+    color: #60f860
+
+  HudText
+    id: cost
+    anchors.top: gain.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 0 4 0 4
+    height: 28
+    text-align: center
+    color: #f7a55f
+
+// the offer, over the top of the map under the boss bar: never a modal, the
+// hunt goes on behind it; "Depois" leaves it in the Tasks window. A HudCard
+// of the HUD kit: the owner, 2026-12-07, "pode seguir com a A"
+TaskRelicCard < HudCard
+  size: 512 184
+  phantom: true
+
+  HudTitle
+    id: title
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+
+  Panel
+    id: options
+    anchors.top: title.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 8
+    size: 496 118
+    phantom: true
+    layout:
+      type: horizontalBox
+      spacing: 8
+
+  HudQuiet
+    id: later
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+
+  HudButton
+    id: skip
+    anchors.bottom: parent.bottom
+    anchors.right: later.left
+    margin-right: 4
+
+  HudLine
+    id: note
+    anchors.left: parent.left
+    anchors.verticalCenter: skip.verticalCenter
+
+// one thing a task's boss pays (a box, a chest), its count in the corner
+TaskBossPay < BrevesCell
+  size: 34 34
+
+  UIItem
+    id: item
+    anchors.centerIn: parent
+    size: 32 32
+    virtual: true
+    phantom: true
+
+  Label
+    id: count
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 2 1 0
+    text-auto-resize: true
+    font: verdana-11px-rounded
+    color: #ffffff
+    phantom: true
+
+// a boss that waits for the player's click (the server's
+// hunt_tasks/09_boss_arena.lua): who it is, what it does, what it pays, the
+// tries and the 24 h, and the button
+TaskBossBlock < BrevesSection
+  height: 118
+  padding: 22 8 6 8
+
+  Label
+    id: header
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: -19
+    height: 14
+    text-align: center
+    font: verdana-11px-monochrome
+    color: #dfdfdf
+
+  BrevesCell
+    id: portrait
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 66 66
+    phantom: true
+
+  UICreature
+    id: creature
+    anchors.centerIn: portrait
+    size: 64 64
+    creature-size: 64
+    phantom: true
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.left: portrait.right
+    anchors.right: side.left
+    margin-left: 8
+    height: 14
+    font: verdana-11px-antialised
+    color: #ffffff
+
+  // the task's difficulty beside the name (taskboss.lua: fillBlock)
+  TaskTierChip
+    id: chip
+    anchors.top: name.top
+    anchors.left: name.left
+    margin-top: 1
+
+  Label
+    id: title
+    anchors.top: name.bottom
+    anchors.left: name.left
+    anchors.right: name.right
+    height: 13
+    font: verdana-11px-monochrome
+    color: #c8b070
+
+  Label
+    id: does
+    anchors.top: title.bottom
+    anchors.left: name.left
+    anchors.right: name.right
+    anchors.bottom: parent.bottom
+    margin-top: 3
+    text-wrap: true
+    text-align: topLeft
+    font: verdana-11px-monochrome
+    color: #a8a8a8
+
+  Panel
+    id: side
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 300
+
+    Label
+      id: paysLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      height: 13
+      text-auto-resize: true
+      font: verdana-11px-monochrome
+      color: #909090
+
+    Panel
+      id: pays
+      anchors.top: paysLabel.bottom
+      anchors.left: parent.left
+      margin-top: 2
+      size: 150 34
+      layout:
+        type: horizontalBox
+        spacing: 3
+
+    Label
+      id: bonus
+      anchors.top: pays.bottom
+      anchors.left: parent.left
+      anchors.right: go.left
+      margin-top: 2
+      height: 13
+      font: verdana-11px-monochrome
+      color: #909090
+
+    Label
+      id: tries
+      anchors.top: parent.top
+      anchors.right: parent.right
+      width: 140
+      height: 13
+      text-align: right
+      font: verdana-11px-monochrome
+      color: #c0c0c0
+
+    Label
+      id: left
+      anchors.top: tries.bottom
+      anchors.right: parent.right
+      width: 140
+      height: 13
+      text-align: right
+      font: verdana-11px-monochrome
+      color: #c0c0c0
+
+    MythosPrimaryButton
+      id: go
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      size: 140 26
+
+// the boss over the map, where the player looks while hunting: its face,
+// one line of state and the button (opens the Tasks window on a click). A
+// HudCard of the HUD kit (data/styles/60-hud.otui), its width set by its words
+TaskBossTracker < HudCard
+  size: 262 48
+  focusable: false
+
+  UICreature
+    id: creature
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    size: 32 32
+    creature-size: 32
+    phantom: true
+
+  HudTitle
+    id: name
+    anchors.top: parent.top
+    anchors.left: creature.right
+    margin: 1 0 0 8
+
+  // its difficulty's skulls after the name (taskboss.lua: renderTracker)
+  TaskTierChip
+    id: chip
+    anchors.top: name.top
+    anchors.left: name.left
+    margin-top: 1
+
+  HudLine
+    id: line
+    anchors.top: name.bottom
+    anchors.left: name.left
+    margin-top: 2
+
+  HudButton
+    id: go
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter

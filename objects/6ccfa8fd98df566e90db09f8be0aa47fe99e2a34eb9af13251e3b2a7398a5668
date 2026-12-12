@@ -1,0 +1,107 @@
+// The boss bar: the boss of the fight the player is in, over the top of the
+// game's map (bossbar.lua; the server's scripts/custom/boss_bar.lua). The
+// look of a creature of the Bestiary: a dark box with the boss, its name, its
+// difficulty or rare tier and its health.
+// A HudCard of the HUD kit (data/styles/60-hud.otui; the owner, 2026-12-07,
+// "pode seguir com a A"); padding 0: bossbar.lua sets the right-hand margins
+// from the box's edge.
+BossTopBar < HudCard
+  size: 430 52
+  padding: 0
+  phantom: true
+  focusable: false
+
+  // the boss on a sunken ground (the kit's well)
+  UIWidget
+    id: portrait
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 6
+    margin-left: 6
+    size: 40 40
+    image-source: /images/ui/hud/track
+    image-border: 1
+    phantom: true
+
+    UICreature
+      id: creature
+      anchors.centerIn: parent
+      size: 38 38
+      creature-size: 38
+      phantom: true
+
+  HudTitle
+    id: name
+    anchors.top: parent.top
+    anchors.left: portrait.right
+    margin-top: 8
+    margin-left: 8
+
+  // a task boss's open wound on this player ("Ferida x8 . +120%"), for a
+  // few seconds (bossbar.lua setWound)
+  Label
+    id: wound
+    anchors.verticalCenter: name.verticalCenter
+    anchors.left: name.right
+    margin-left: 10
+    text-auto-resize: true
+    font: verdana-11px-antialised
+    color: #ff8a7a
+    visible: false
+
+  // a task boss's room: its clock ("Luta 5:37"), left of the skulls
+  HudNumber
+    id: clock
+    anchors.verticalCenter: name.verticalCenter
+    anchors.right: parent.right
+    margin-right: 8
+
+  // and its exit ("Sair da sala"), right of the health
+  HudButton
+    id: leave
+    anchors.verticalCenter: track.verticalCenter
+    anchors.right: parent.right
+    margin-right: 6
+    visible: false
+
+  // DIFICIL, INSANO (2026-12-06; they were HEROICO, MYTHOS), or the rare tier; nothing for a plain boss
+  Label
+    id: tag
+    anchors.top: name.top
+    anchors.right: parent.right
+    margin-right: 8
+    text-auto-resize: true
+    font: verdana-11px-antialised
+    color: #ff7b7b
+    phantom: true
+
+  // the health: the kit's sunken track, the fill in Tibia's health colours
+  UIWidget
+    id: track
+    anchors.top: name.bottom
+    anchors.left: name.left
+    anchors.right: parent.right
+    margin-top: 4
+    margin-right: 8
+    height: 16
+    image-source: /images/ui/hud/track
+    image-border: 1
+    phantom: true
+
+    UIWidget
+      id: fill
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin: 1
+      width: 0
+      background-color: #00bc00
+      phantom: true
+
+    Label
+      id: percent
+      anchors.centerIn: parent
+      text-auto-resize: true
+      font: verdana-11px-rounded
+      color: #ffffff
+      phantom: true

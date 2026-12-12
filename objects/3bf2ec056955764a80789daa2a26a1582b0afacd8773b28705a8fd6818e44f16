@@ -1,0 +1,146 @@
+// The suggestion of a free task (suggest.lua; the server's hunt_tasks/
+// 11_suggest.lua), over the top of the map like the relic offer: never
+// modal, it waits; the three difficulties to pick from, Pegar task, Agora
+// nao.
+
+// one difficulty to pick: its skulls and word, the three the same height
+// (the "Sugerido" tag is a line over the row: suggest.lua)
+TaskSuggestTier < MythosTab
+  size: 112 26
+
+  $checked:
+    border-width: 2
+    border-color: #ffffff
+
+  $disabled:
+    opacity: 0.5
+
+  TaskTierChip
+    id: chip
+    anchors.centerIn: parent
+
+// A HudCard of the HUD kit (data/styles/60-hud.otui; the owner, 2026-12-07,
+// "pode seguir com a A"); padding 0: its parts keep their own 8 px margins
+// (suggest.lua places the tag from the card's edge)
+TaskSuggestCard < HudCard
+  size: 400 128
+  padding: 0
+  phantom: true
+
+  HudWell
+    id: frame
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin: 8 0 0 8
+    size: 40 40
+    phantom: true
+
+  UICreature
+    id: creature
+    anchors.centerIn: frame
+    size: 32 32
+    creature-size: 32
+    phantom: true
+
+  HudTitle
+    id: title
+    anchors.top: frame.top
+    anchors.left: frame.right
+    anchors.right: parent.right
+    margin: 1 8 0 8
+
+  HudText
+    id: info
+    anchors.top: title.bottom
+    anchors.left: title.left
+    anchors.right: title.right
+    margin-top: 2
+    height: 26
+
+  // over the row: "Sugerido" above the advised difficulty
+  HudLine
+    id: tag
+    anchors.top: frame.bottom
+    anchors.left: parent.left
+    margin: 4 0 0 8
+    size: 112 14
+    text-auto-resize: false
+    text-align: center
+    color: #dfdfdf
+
+  Panel
+    id: tiers
+    anchors.top: tag.bottom
+    anchors.left: parent.left
+    margin: 0 0 0 8
+    size: 344 26
+    layout:
+      type: horizontalBox
+      spacing: 4
+
+  HudButton
+    id: take
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin: 0 8 8 0
+
+  HudQuiet
+    id: no
+    anchors.bottom: parent.bottom
+    anchors.right: take.left
+    margin: 0 4 8 0
+
+  HudLine
+    id: note
+    anchors.left: parent.left
+    anchors.verticalCenter: no.verticalCenter
+    margin-left: 8
+
+// "Para você": the first row of the free task's list (hunttasks.lua): the
+// monsters he killed most in the last hour, then monsters of his level
+TaskForYouRow < UIWidget
+  height: 44
+  background-color: #ffffff0a
+
+  Label
+    id: caption
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    width: 60
+    text-wrap: true
+    font: verdana-11px-antialised
+    color: #dfdfdf
+    phantom: true
+
+  Panel
+    id: cells
+    anchors.left: caption.right
+    anchors.right: parent.right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    margin: 3 2 3 4
+    layout:
+      type: horizontalBox
+      spacing: 3
+
+TaskForYouCell < UIButton
+  size: 38 38
+  background-color: #1b1b1b
+  border-width: 1
+  border-color: #585858
+  change-cursor-image: true
+  cursor: pointer
+
+  $hover:
+    border-color: #c0c0c0
+
+  $checked:
+    border-color: #ffffff
+
+  UICreature
+    id: creature
+    anchors.centerIn: parent
+    size: 36 36
+    creature-size: 36
+    phantom: true

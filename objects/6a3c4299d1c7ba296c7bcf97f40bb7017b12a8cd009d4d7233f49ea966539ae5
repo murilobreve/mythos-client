@@ -1,0 +1,8 @@
+Module
+  name: game_ascensao
+  description: Ascensao, retired: the state icons of its effects; opens the Trama
+  author: Mythos
+  sandboxed: true
+  scripts: [ status, ascensao ]
+  @onLoad: init()
+  @onUnload: terminate()

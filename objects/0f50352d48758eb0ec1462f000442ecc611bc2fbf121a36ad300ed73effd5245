@@ -1,0 +1,63 @@
+// The game's box over the map: a HudCard of the HUD kit
+// (data/styles/60-hud.otui; the owner, 2026-12-07, "pode seguir com a A"):
+// the title in white, the lines quieter, the chips' items at 32 px
+MinigameHud < HudCard
+  width: 300
+  padding: 8
+  phantom: true
+  focusable: false
+  layout:
+    type: verticalBox
+    fit-children: true
+
+MinigameHudTitle < UILabel
+  font: verdana-11px-antialised
+  color: #ffffff
+  text-align: center
+  height: 14
+  phantom: true
+
+MinigameHudLine < UILabel
+  font: Verdana-10px-antialiased
+  color: #c0c0c0
+  text-align: center
+  height: 14
+  phantom: true
+
+MinigameHudHint < MinigameHudLine
+  color: #909090
+
+MinigameHudRow < UIWidget
+  height: 36
+  phantom: true
+
+MinigameHudChips < UIWidget
+  height: 32
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.horizontalCenter: parent.horizontalCenter
+  phantom: true
+  layout:
+    type: horizontalBox
+    spacing: 8
+
+MinigameHudChip < UIWidget
+  width: 32
+  height: 32
+  phantom: true
+
+MinigameHudIcon < UIItem
+  size: 32 32
+  anchors.left: parent.left
+  anchors.verticalCenter: parent.verticalCenter
+  virtual: true
+  phantom: true
+
+MinigameHudValue < UILabel
+  font: verdana-11px-antialised
+  color: #ffffff
+  anchors.left: prev.right
+  anchors.right: parent.right
+  anchors.verticalCenter: parent.verticalCenter
+  margin-left: 4
+  text-align: left
+  phantom: true
