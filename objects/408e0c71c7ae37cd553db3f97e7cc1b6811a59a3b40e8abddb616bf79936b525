@@ -1,0 +1,39 @@
+BugReportWindow < MainWindow
+  !text: tr('Report Bug')
+  size: 360 300
+  @onEscape: self:hide()
+
+  Label
+    id: bugLabel
+    !text: tr('Please use this dialog to only report bugs. Do not report rule violations here!')
+    text-wrap: true
+    text-auto-resize: true
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+  MultilineTextEdit
+    id: bugTextEdit
+    anchors.top: bugLabel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: footLine.top
+    margin-top: 8
+    margin-bottom: 8
+
+  MythosFootLine
+
+  MythosPrimaryButton
+    id: sendButton
+    !text: tr('Send')
+    anchors.bottom: cancelButton.bottom
+    anchors.right: cancelButton.left
+    margin-right: 8
+    &onClick: doReport
+
+  MythosButton
+    id: cancelButton
+    !text: tr('Cancel')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: self:getParent():hide()

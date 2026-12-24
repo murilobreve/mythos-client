@@ -1,0 +1,78 @@
+Dps < Panel
+  id: dps
+  anchors.fill: parent
+  UIWidget
+    size: 287 24
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 1
+    image-source: /images/game/analyzer/labels/dps
+  TextEdit
+    id: target
+    size: 328 16
+    focusable: true
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    !placeholder: tr('1')
+    only-number: true
+    @onTextChange: modules.game_analyser.checkNumber(self, self:getText())
+
+Hps < Panel
+  id: hps
+  anchors.fill: parent
+  UIWidget
+    size: 287 24
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 1
+    image-source: /images/game/analyzer/labels/hps
+  TextEdit
+    id: target
+    size: 328 16
+    focusable: true
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    !placeholder: tr('1')
+    only-number: true
+    @onTextChange: modules.game_analyser.checkNumber(self, self:getText())
+
+MythosWindow
+  id: dspHpsWindow
+  !text: tr('Set DPS Target')
+  size: 360 139
+  @onEscape: self:hide()
+
+  Panel
+    id: contentPanel
+    anchors.fill: parent
+
+    Dps
+      id: dps
+      visible: true
+    Hps
+      id: hps
+      visible: false
+
+    HorizontalSeparator
+      id: separator
+      anchors.bottom: next.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 11
+
+    MythosButton
+      id: cancel
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      !text: tr('Cancel')
+
+    MythosButton
+      id: ok
+      anchors.bottom: parent.bottom
+      anchors.right: prev.left
+      margin-right: 8
+      !text: tr('Ok')

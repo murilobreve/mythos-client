@@ -1,0 +1,99 @@
+// Gravar video (record.lua). The texts are set from record.lua (Latin-1). The
+// live's window's sister (live.otui): what it is doing on top, then the
+// quality and the folder.
+RecordWindow < MythosWindow
+  size: 400 310
+  @onEscape: modules.game_live.hideRecorder()
+
+  UIWidget
+    id: hero
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 52
+    background-color: #161616
+    border-width: 1
+    border-color: #00000077
+    phantom: true
+
+  Label
+    id: statusLine
+    anchors.fill: hero
+    margin: 0 10
+    font: verdana-11px-antialised
+    color: #c0c0c0
+    text-align: center
+    text-wrap: true
+    phantom: true
+
+  LiveCaption
+    id: qualityCaption
+    anchors.top: hero.bottom
+
+  MythosComboBox
+    id: quality
+    anchors.top: qualityCaption.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+
+  HudLine
+    id: sizeLine
+    anchors.top: quality.bottom
+    anchors.left: parent.left
+    margin-top: 4
+
+  LiveCaption
+    id: folderCaption
+    anchors.top: sizeLine.bottom
+
+  Label
+    id: folderLine
+    anchors.top: folderCaption.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    height: 14
+    font: verdana-11px-antialised
+    color: #ffffff
+    phantom: false
+
+  MythosButton
+    id: chooseButton
+    width: 110
+    anchors.top: folderLine.bottom
+    anchors.left: parent.left
+    margin-top: 6
+    @onClick: modules.game_live.chooseRecordFolder()
+
+  MythosButton
+    id: openButton
+    width: 110
+    anchors.top: chooseButton.top
+    anchors.left: chooseButton.right
+    margin-left: 6
+    @onClick: modules.game_live.openRecordFolder()
+
+  HudLine
+    id: note
+    anchors.top: chooseButton.bottom
+    anchors.left: parent.left
+    margin-top: 10
+
+  MythosSeparator
+    id: bottomSep
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: recordButton.top
+    margin-bottom: 8
+
+  MythosPrimaryButton
+    id: recordButton
+    width: 120
+    anchors.right: closeButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 8
+    @onClick: modules.game_live.toggleRecording()
+
+  MythosCloseButton
+    @onClick: modules.game_live.hideRecorder()

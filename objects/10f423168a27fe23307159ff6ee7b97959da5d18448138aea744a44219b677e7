@@ -1,0 +1,9 @@
+Module
+  name: game_textmessage
+  description: Manage game text messages
+  author: edubart
+  website: https://github.com/edubart/otclient
+  sandboxed: true
+  scripts: [ servertext, npcspeech, textmessage ]
+  @onLoad: init()
+  @onUnload: terminate()

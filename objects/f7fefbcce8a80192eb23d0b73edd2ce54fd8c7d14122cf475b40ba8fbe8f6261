@@ -1,0 +1,229 @@
+// The Hunter's Journey (journey.lua): the three first steps of a new player
+// in a mini window on the left, the recommended hunt card over the map and
+// the celebration of the first rarity item.
+
+// the button of a step ("go hunt"): Tibia's button, its words in white
+JourneyGoldButton < MythosPrimaryButton
+  height: 22
+
+// the close of a card or a window: a framed x, easy to find
+JourneyCloseButton < Button
+  padding: 0
+  size: 18 18
+  text: x
+  text-offset: 0 -1
+  font: Verdana Bold-11px
+  color: #dfdfdf
+  change-cursor-image: true
+  cursor: pointer
+  !tooltip: tr('Close')
+  $hover:
+    color: #ffffff
+
+// a quiet text button ("see all", "later")
+JourneyLinkButton < UIButton
+  height: 18
+  text-auto-resize: true
+  font: verdana-11px-rounded
+  color: #c0c0c0
+  change-cursor-image: true
+  cursor: pointer
+  $hover:
+    color: #dfdfdf
+
+// one step of the journey: icon, title and mark, a line of text, a progress
+// bar (the task) and the button that does it
+JourneyStep < UIWidget
+  background-color: #363636f2
+  border-width: 1
+  border-color: #272727
+  padding: 6
+  focusable: false
+  $on:
+    background-color: #484848f5
+    border-color: #c0c0c0
+
+  UIWidget
+    id: icon
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 18 18
+    image-smooth: false
+    phantom: true
+
+  UIWidget
+    id: mark
+    anchors.right: parent.right
+    anchors.verticalCenter: icon.verticalCenter
+    size: 16 16
+    phantom: true
+
+  Label
+    id: number
+    anchors.centerIn: mark
+    font: verdana-9px-bold
+    color: #dfdfdf
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: title
+    anchors.left: icon.right
+    anchors.right: mark.left
+    anchors.verticalCenter: icon.verticalCenter
+    margin-left: 5
+    margin-right: 2
+    font: Verdana Bold-11px
+    color: #dfdfdf
+    phantom: true
+
+  Label
+    id: text
+    anchors.top: icon.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    text-wrap: true
+    text-auto-resize: true
+    font: verdana-11px-rounded
+    color: #dfdfdf
+    phantom: true
+
+  UIWidget
+    id: bar
+    anchors.top: text.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    height: 6
+    background-color: #585858
+    phantom: true
+    visible: false
+
+    UIWidget
+      id: fill
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      width: 0
+      background-color: #f7a55f
+      phantom: true
+
+  JourneyGoldButton
+    id: action
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+
+JourneyWindow < MiniWindow
+  id: journeyWindow
+  height: 420
+  &save: true
+
+  UIWidget
+    id: miniwindowIcon
+    anchors.top: miniwindowHeader.top
+    anchors.left: miniwindowHeader.left
+    margin-top: 2
+    margin-left: 4
+    size: 12 12
+    image-source: /images/mythos/atlas/tasks16
+    image-smooth: false
+
+  Label
+    id: miniwindowTitle
+    anchors.top: miniwindowHeader.top
+    anchors.left: miniwindowHeader.left
+    anchors.right: miniwindowHeader.right
+    margin-top: 2
+    margin-left: 20
+    margin-right: 34
+    font: verdana-11px-monochrome
+    height: 13
+    color: #9d9d9dff
+
+  MiniWindowContents
+    id: contentsPanel
+    anchors.top: miniwindowTopBar.bottom
+    anchors.left: parent.left
+    anchors.right: miniwindowScrollBar.left
+    anchors.bottom: parent.bottom
+    margin-left: 3
+    margin-bottom: 3
+    margin-top: -2
+    margin-right: 1
+    vertical-scrollbar: miniwindowScrollBar
+    padding: 5
+    background-color: #363636
+    layout:
+      type: verticalBox
+      spacing: 5
+
+    Label
+      id: subtitle
+      text-wrap: true
+      text-auto-resize: true
+      font: verdana-11px-rounded
+      color: #c0c0c0
+
+    JourneyStep
+      id: step1
+
+    JourneyStep
+      id: step2
+
+    JourneyStep
+      id: step3
+
+    Label
+      id: reward
+      margin-top: 2
+      text-wrap: true
+      text-auto-resize: true
+      font: verdana-11px-rounded
+      color: #f7a55f
+
+    JourneyGoldButton
+      id: doneButton
+      visible: false
+
+// the best hunt for the player's level now, over the bottom left of the map
+JourneyHuntCard < HudCard
+  size: 268 96
+
+  UICreature
+    id: creature
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 44 44
+    phantom: true
+
+  HudTitle
+    id: title
+    anchors.top: parent.top
+    anchors.left: creature.right
+    margin-left: 8
+    margin-top: 6
+
+  HudLine
+    id: rates
+    anchors.top: title.bottom
+    anchors.left: title.left
+    margin-top: 2
+    height: 28
+
+  JourneyCloseButton
+    id: closeButton
+    anchors.top: parent.top
+    anchors.right: parent.right
+
+  HudButton
+    id: goButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+
+  HudQuiet
+    id: allButton
+    anchors.right: goButton.left
+    anchors.verticalCenter: goButton.verticalCenter
+    margin-right: 4

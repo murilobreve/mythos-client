@@ -1,0 +1,91 @@
+<style>
+    /* ==============================================================================================
+       UTILITIES & SHARED CLASSES
+       ============================================================================================== */
+    /* Layout Helpers */
+    .flex { display: flex; }
+    .block { display: block; }
+    .inlineBlock { display: inline-block; }
+    .fullWidth { width: 100%; }
+    
+    /* Typography */
+    .fontText { font: verdana-11px-antialised; }
+    .fontTitle { font: verdana-11px-rounded; }
+    
+    /* Color Palette */
+    .colorGrey { color: #cccccc; }
+    .colorWhite { color: #ffffff; }
+    .colorLightGrey { color: #aaaaaa; }
+    .colorItemGrey { color: #c0c0c0; }
+    .bgDark { background: #222222; }
+    
+    /* Borders & Box Models */
+    .iconBox { width: 40px; height: 40px; flex-shrink: 0; min-width: 40px; --virtual: true}
+    .borderGrey { border: 1 #444444; }
+    .sunkenBorder { --border-width-top: 1; --border-color-top: #141414; --border-width-left: 1; --border-color-left: #141414; --border-width-bottom: 1; --border-color-bottom: #747474; --border-width-right: 1; --border-color-right: #747474; }
+    .panelBase { width: 365px; display: block; margin-left: 15px; }
+    .windowBtn { width: 12px; height: 12px; --image-source: /images/ui/miniwindow_buttons; --image-size: 14 14; margin-top: 7px; }
+
+    /* ==============================================================================================
+       MAIN WINDOW & STRUCTURE
+       ============================================================================================== */
+    .modal-message { width: 400px; height: 400px; display: block; --image-source: /images/ui/window_new; --image-border: 6; --image-border-top: 27; }
+    .leftPanel {width: 395px; height: 400px; float: left;}
+    .dragHandle { height: 27px; background-color: alpha; }
+    .closeButton { --image-clip: 28 0 14 14; margin-right: 10px; }
+    .closeButton:hover { --image-clip: 28 14 14 14; }
+    .closeButton:active { --image-clip: 28 28 14 14; }
+
+    /* ==============================================================================================
+       NPC INTERACTION (LEFT PANEL)
+       ============================================================================================== */
+    /* Header & Visuals */
+    .img { width: 186px; height: 27px; }
+    .title { margin-left: 90px; margin-top: 8px; display: block; width: 75%; }
+    .podium { width: 65px; height: 67px; margin-left: 10px; }
+    .creature-display { width: 64px; height: 64px; margin-left: 10px; margin-top: 10px; }
+
+    /* Chat & Console */
+    .panelConsole { margin-top: 80px; --image-border: 4; padding: 1; padding-right: 12; padding-left: 4; padding-top: 4; padding-bottom: 4; height: 238px; --image-source: /images/ui/3pixel_frame_borderimage; }
+    .inputConsole { margin-bottom: 10px; display: inline-block; width: 288px; margin-left: 15px; margin-top: 5px; --placeholder: "Type here to chat"; --placeholder-color: #6E706F}
+    .bottonChat { display: inline; margin-left: 308px; margin-bottom: 10px; font: cipsoftFont; }
+    
+    /* Buttons Panel */
+    .panelBotons {height: 35px;  margin-bottom: 39px; --focusable: false; width: 100%; margin-left: 15px;}
+    .npc-button { width: 19px; height: 19px; --icon-source: /game_npctrade/assets/images/icons-npcdialog; margin-right: 2px; }
+
+</style>
+
+
+<html>
+<uiwindow id="windowTrader" placement="center" class="modal-message"
+    src="images/ui/miniwindow" onescape="self:leaveNpc()" onkeydown="self:onConsoleKeyPress(event)">
+
+    <!-- Left Panel -->
+    <div class="leftPanel" >
+        <scrollablepanel id="consoleBuffer" inverted-scroll="true" always-scroll-maximum="true" class="panelConsole panelBase" style="overflow: scroll; padding: 4px;" layout="type: verticalBox; align-bottom: true" placement="top-left">
+        </scrollablepanel>
+
+        <img class="img" src="assets/images/blue-golden-flag-banner" placement="top-left" />
+        <label class="title" placement="top-left">{{self.creatureName}}</label>
+        <img class="podium" src="assets/images/backdrop-npcdialog-podestal" placement="top-left" />
+        <uicreature id="creatureOutfit" class="creature-display" placement="top-left"></uicreature>
+
+
+        <div id="panelBotons" placement="bottom-left" class="panelBotons">
+            <button *for="local buttonData in self.buttons" class="npc-button" *tooltip="self:buttonTip(buttonData.text)"
+                *icon-clip="self:getIconClip(buttonData.id)" onclick="self:onConsoleTextClicked(buttonData.text)">
+
+            </button>
+        </div>
+        <input id="chatInput" class="inputConsole" placement="bottom-left" />
+        <button id="chatModeButton" class="bottonChat" placement="bottom-left" onclick="self:toggleChatMode()">{{self.chatMode}}</button>
+    </div>
+
+    <div id="dragHandle" class="dragHandle" placement="top-left" focusable="false"></div>
+
+    <UIButton class="closeButton windowBtn" placement="top-right" onclick="self:leaveNpc()"></UIButton>
+
+</uiwindow>
+
+</html>

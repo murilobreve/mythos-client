@@ -1,0 +1,40 @@
+MythosWindow
+  id: addGroupWindow
+  !text: tr('Add VIP Group')
+  size: 360 140
+  visible: false
+  @onEnter: modules.game_viplist.addGroup()
+  @onEscape: modules.game_viplist.destroyAddGroupWindow()
+
+  Label
+    id: descriptionText
+    !text: tr('Please enter a group name:')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-wrap: true
+    text-auto-resize: true
+    color: #c0c0c0
+
+  MythosTextEdit
+    id: name
+    anchors.top: descriptionText.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    max-length: 40
+
+  MythosFootLine
+    id: separatorBox
+
+  MythosCloseButton
+    !text: tr('Cancel')
+    @onClick: modules.game_viplist.destroyAddGroupWindow()
+
+  MythosPrimaryButton
+    id: buttonOk
+    anchors.right: closeButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 8
+    !text: tr('Ok')
+    @onClick: modules.game_viplist.addGroup()

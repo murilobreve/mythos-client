@@ -1,0 +1,1212 @@
+// Roleta de Raridade. One axis down the middle: the item, the reel, the
+// button. The rare items as 32 px slots on the left (worn on top, the
+// backpack's below). Roll: the reel slides through the bonuses the item can
+// get and stops on each one it gets, which goes to its line under the reel
+// (a lock keeps one, for gold); every chance is behind "Ver chances".
+// Upgrade: the item and its next grade, the odds as one strip a needle runs
+// over, the price; it stops at Legendarius. My bonuses: the totals of what is
+// worn. The same reel as the chests' (gamelib PrizeReel, game_taskboxes), with
+// bonuses for prizes. forge.lua fills it. Kit styles
+// (data/styles/50-breves.otui, 60-hud.otui).
+
+// a page of the window: Tibia's button, pressed while its page shows
+ForgeTab < MythosTab
+  size: 100 22
+
+  $on:
+    color: #ffffff
+
+// a dark well: the items, the odds
+ForgeInset < UIWidget
+  image-source: /images/ui/textedit
+  image-border: 1
+
+ForgeDim < Label
+  font: verdana-11px-antialised
+  color: #909090
+
+ForgeText < Label
+  font: verdana-11px-antialised
+  color: #c0c0c0
+
+ForgeButton < MythosButton
+  height: 22
+
+// one rare item as a slot: its grade is the frame's colour
+ForgeSlot < UIButton
+  size: 36 36
+  background-color: #363636
+  border-width: 1
+  border-color: #272727
+  change-cursor-image: true
+  cursor: pointer
+
+  $hover:
+    border-color: #c0c0c0
+
+  UIItem
+    id: item
+    size: 32 32
+    anchors.centerIn: parent
+    virtual: true
+    phantom: true
+
+// keeps a bonus on the next roll: open, open under the mouse, closed
+ForgeLock < UICheckBox
+  size: 18 18
+  image-source: /game_raritybonus/images/forge/ui/lock
+  image-clip: 0 0 18 18
+  change-cursor-image: true
+  cursor: pointer
+
+  $hover !checked !disabled:
+    image-clip: 18 0 18 18
+
+  $checked:
+    image-clip: 36 0 18 18
+
+  $disabled !checked:
+    opacity: 0.35
+    change-cursor-image: false
+
+// the item of the page at twice its size, in its grade's light
+ForgeHero < UIWidget
+  size: 72 72
+
+  UIWidget
+    id: glow
+    anchors.centerIn: parent
+    size: 132 132
+    image-source: /game_raritybonus/images/forge/glow
+    image-smooth: true
+    opacity: 0.35
+    phantom: true
+
+  UIWidget
+    id: box
+    anchors.fill: parent
+    background-color: #242424
+    border-width: 1
+    border-color: #00000077
+
+    UIItem
+      id: item
+      size: 64 64
+      anchors.centerIn: parent
+      virtual: true
+      phantom: true
+
+// the stage of a page: the item stands in the light of its grade
+ForgeStage < UIWidget
+  background-color: #1b1b1b
+  border-width: 1
+  border-color: #00000077
+  clipping: true
+  phantom: true
+
+  UIWidget
+    id: aura
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: parent.top
+    margin-top: -84
+    size: 520 270
+    image-source: /game_raritybonus/images/forge/glow
+    image-smooth: true
+    opacity: 0.2
+    phantom: true
+
+// a step of the protection against breaking
+ForgeStep < MythosTab
+  size: 84 22
+
+  $on:
+    color: #ffffff
+
+// a cell of the reel: a bonus the item can get, its picture and its name;
+// the bar has the colour of what it is (attack, defence, life, an element)
+ForgeCell < UIWidget
+  size: 96 78
+  background-color: #2a2a2a
+  border-width: 1
+  border-color: #272727
+
+  UIWidget
+    id: icon
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.verticalCenter: parent.top
+    margin-top: 25
+    size: 36 36
+    image-smooth: true
+    phantom: true
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin: 45 3 0 3
+    height: 26
+    font: Verdana-10px-antialiased
+    color: #c0c0c0
+    text-align: center
+    text-wrap: true
+    phantom: true
+
+  UIWidget
+    id: bar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 1 1 1
+    height: 3
+    phantom: true
+
+  // the light of the one that came out
+  UIWidget
+    id: flash
+    anchors.fill: parent
+    opacity: 0
+    phantom: true
+
+// one bonus slot of the item: the lock, the bonus and how it changed on the
+// last roll; on the right, where it fell in its range, as a bar and a word
+ForgeRow < UIWidget
+  height: 24
+  background-color: #ffffff09
+  border-width: 1
+  border-color: #272727
+
+  UIWidget
+    id: flash
+    anchors.fill: parent
+    opacity: 0
+    phantom: true
+
+  ForgeLock
+    id: seal
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+
+  UIWidget
+    id: icon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    size: 20 20
+    image-smooth: true
+    phantom: true
+
+  Label
+    id: text
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 36
+    text-auto-resize: true
+    font: Verdana Bold-11px
+    phantom: true
+
+  Label
+    id: delta
+    anchors.left: text.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    text-auto-resize: true
+    font: verdana-11px-antialised
+    phantom: true
+
+  Label
+    id: quality
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 10
+    size: 62 14
+    text-align: right
+    font: verdana-11px-antialised
+    phantom: true
+
+  HudMeter
+    id: meter
+    anchors.right: quality.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    width: 74
+
+// a line of the odds: the bonus, the values it can have, how often it comes
+ForgeOdd < UIWidget
+  height: 20
+
+  UIWidget
+    id: icon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    size: 16 16
+    phantom: true
+
+  Label
+    id: name
+    anchors.left: icon.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    text-auto-resize: true
+    font: verdana-11px-antialised
+    color: #dfdfdf
+    phantom: true
+
+  Label
+    id: chance
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+    size: 48 14
+    text-align: right
+    font: verdana-11px-antialised
+    color: #dfdfdf
+    phantom: true
+
+  Label
+    id: span
+    anchors.right: chance.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+    size: 150 14
+    text-align: right
+    font: verdana-11px-antialised
+    color: #909090
+    phantom: true
+
+// what a button costs, inside it: the word, the Rarity XP, the gold
+ForgePrice < UIWidget
+  height: 16
+  phantom: true
+  layout:
+    type: horizontalBox
+    spacing: 5
+    fit-children: true
+
+  Label
+    id: word
+    height: 16
+    text-auto-resize: true
+    text-align: center
+    font: Verdana Bold-11px
+    color: #ffffff
+    phantom: true
+
+  UIWidget
+    id: gap
+    size: 4 16
+    phantom: true
+
+  UIWidget
+    id: xpIcon
+    size: 16 16
+    image-source: /images/mythos/currency/rarity_xp16
+    phantom: true
+
+  Label
+    id: xp
+    height: 16
+    text-auto-resize: true
+    text-align: center
+    font: Verdana Bold-11px
+    color: #dfdfdf
+    phantom: true
+
+  UIWidget
+    id: goldIcon
+    size: 16 16
+    image-source: /images/game/cyclopedia/icons/icon-goldcoin
+    phantom: true
+
+  Label
+    id: gold
+    height: 16
+    text-auto-resize: true
+    text-align: center
+    font: Verdana Bold-11px
+    color: #dfdfdf
+    phantom: true
+
+// the one button of a page
+ForgeMain < MythosPrimaryButton
+  size: 250 34
+
+  ForgePrice
+    id: price
+    anchors.centerIn: parent
+
+// one total of My bonuses
+// a rare item of the backpack under the totals: what it would give if worn
+// a worn item in "My bonuses": the slot, its grade or place under it
+ForgeWorn < UIWidget
+  ForgeSlot
+    id: slot
+    background-color: #2b2b2b
+    border-color: #5c5c5c
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: slot.bottom
+    margin-top: 4
+    height: 14
+    text-align: center
+    font: verdana-11px-antialised
+    color: #909090
+
+ForgeBagRow < UIWidget
+  height: 40
+
+  ForgeSlot
+    id: slot
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+
+  Label
+    id: name
+    anchors.left: slot.right
+    anchors.right: parent.right
+    anchors.top: slot.top
+    margin-top: 4
+    margin-left: 8
+    height: 14
+    font: verdana-11px-antialised
+
+  Label
+    id: gives
+    anchors.left: name.left
+    anchors.right: parent.right
+    anchors.top: name.bottom
+    margin-top: 1
+    height: 14
+    font: verdana-11px-antialised
+    color: #909090
+
+ForgeTotalRow < UIWidget
+  height: 22
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.right: total.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    font: verdana-11px-antialised
+    color: #c0c0c0
+
+  Label
+    id: total
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 14
+    text-auto-resize: true
+    text-align: right
+    font: Verdana Bold-11px
+    color: #dfdfdf
+
+  UIWidget
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-right: 8
+    height: 1
+    background-color: #585858
+    phantom: true
+
+MythosWindow
+  id: forgeWindow
+  !text: tr('Rarity Forge')
+  size: 704 526
+  @onEscape: modules.game_raritybonus.hide()
+
+  MythosButton
+    id: closeButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    size: 86 20
+    !text: tr('Close')
+    @onClick: modules.game_raritybonus.hide()
+
+  MythosSeparator
+    id: closeRule
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: closeButton.top
+    margin-bottom: 8
+
+  // what the last action did, or what is missing for the next
+  Label
+    id: status
+    phantom: false
+    anchors.left: parent.left
+    anchors.right: closeButton.left
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-right: 10
+    height: 14
+    font: verdana-11px-antialised
+    color: #c0c0c0
+
+  UIWidget
+    id: tabs
+    anchors.top: parent.top
+    anchors.left: parent.left
+    height: 24
+    width: 306
+    layout:
+      type: horizontalBox
+      spacing: 2
+
+    ForgeTab
+      id: tabRoll
+      !text: tr('Roll')
+      @onClick: modules.game_raritybonus.forgeTab('roll')
+
+    ForgeTab
+      id: tabUp
+      !text: tr('Upgrade')
+      @onClick: modules.game_raritybonus.forgeTab('up')
+
+    ForgeTab
+      id: tabTotals
+      !text: tr('My bonuses')
+      @onClick: modules.game_raritybonus.forgeTab('totals')
+
+  // the wallet, on the right of the tabs: the Rarity XP and its shop; the
+  // gold only where something is paid with it
+  ForgeButton
+    id: buyXpButton
+    anchors.right: parent.right
+    anchors.verticalCenter: tabs.verticalCenter
+    size: 70 20
+    !text: tr('Buy')
+    !tooltip: tr('Buy Rarity XP here, with Mythos Coins or Hunt Points.')
+    @onClick: modules.game_raritybonus.buyRarityXp()
+
+  ForgeText
+    id: xpLabel
+    phantom: false
+    anchors.right: buyXpButton.left
+    anchors.verticalCenter: tabs.verticalCenter
+    margin-right: 8
+    !tooltip: tr('Rarity XP comes from rare monsters, chests and the items you break down.')
+    text-auto-resize: true
+    font: Verdana Bold-11px
+    color: #dfdfdf
+
+  UIWidget
+    id: xpIcon
+    anchors.right: xpLabel.left
+    anchors.verticalCenter: tabs.verticalCenter
+    margin-right: 5
+    size: 16 16
+    image-source: /images/mythos/currency/rarity_xp16
+
+  ForgeText
+    id: goldLabel
+    phantom: false
+    anchors.right: xpIcon.left
+    anchors.verticalCenter: tabs.verticalCenter
+    margin-right: 16
+    text-auto-resize: true
+    font: Verdana Bold-11px
+    color: #dfdfdf
+
+  UIWidget
+    id: goldIcon
+    anchors.right: goldLabel.left
+    anchors.verticalCenter: tabs.verticalCenter
+    margin-right: 5
+    size: 16 16
+    image-source: /images/game/cyclopedia/icons/icon-goldcoin
+
+  UIWidget
+    id: body
+    anchors.top: tabs.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: closeRule.top
+    margin-top: 6
+    margin-bottom: 8
+
+    // ---------------------------------------------------------- the items
+    ForgeInset
+      id: left
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      width: 148
+      padding: 8
+
+      ForgeDim
+        id: wornTitle
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text-auto-resize: true
+        color: #c0c0c0
+        !text: tr('Equipped items')
+
+      UIWidget
+        id: wornGrid
+        anchors.top: wornTitle.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 5
+        height: 36
+        layout:
+          type: grid
+          cell-size: 36 36
+          cell-spacing: 4
+          num-columns: 3
+
+      MythosSeparator
+        id: bagRule
+        anchors.top: wornGrid.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      ForgeDim
+        id: bagTitle
+        anchors.top: bagRule.bottom
+        anchors.left: parent.left
+        margin-top: 6
+        text-auto-resize: true
+        color: #c0c0c0
+        !text: tr('In the backpack')
+
+      ForgeDim
+        id: bagNote
+        anchors.verticalCenter: bagTitle.verticalCenter
+        anchors.right: parent.right
+        text-auto-resize: true
+        font: Verdana-10px-antialiased
+
+      ScrollablePanel
+        id: bagGrid
+        anchors.top: bagTitle.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-right: 12
+        margin-top: 5
+        vertical-scrollbar: bagScroll
+        layout:
+          type: grid
+          cell-size: 36 36
+          cell-spacing: 4
+          num-columns: 3
+
+      MythosScrollBar
+        id: bagScroll
+        anchors.top: bagTitle.bottom
+        anchors.bottom: parent.bottom
+        margin-top: 5
+        anchors.right: parent.right
+        step: 40
+        pixels-scroll: true
+
+    // ------------------------------------------------- the item picked
+    UIWidget
+      id: right
+      anchors.top: parent.top
+      anchors.left: left.right
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-left: 10
+
+      // nobody without a rare item is sent away: what it is, where one comes from
+      UIWidget
+        id: empty
+        anchors.fill: parent
+        visible: false
+
+        ForgeStage
+          id: stage
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          height: 228
+
+        UIWidget
+          id: icon
+          anchors.top: parent.top
+          anchors.horizontalCenter: parent.horizontalCenter
+          margin-top: 48
+          size: 40 40
+          image-source: /images/mythos/atlas/bonuses40
+          phantom: true
+
+        HudHeadline
+          id: title
+          anchors.top: icon.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-top: 18
+          height: 22
+          text-align: center
+          text-auto-resize: false
+
+        ForgeText
+          id: hint
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.top: title.bottom
+          margin-top: 6
+          text-auto-resize: true
+          text-align: center
+          color: #dfdfdf
+
+        ForgeMain
+          id: chests
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.bottom: parent.bottom
+
+      // ---------------------------------------------------- Roll
+      UIWidget
+        id: rollPage
+        anchors.fill: parent
+
+        ForgeStage
+          id: stage
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          height: 228
+
+        ForgeHero
+          id: hero
+          anchors.top: parent.top
+          anchors.horizontalCenter: parent.horizontalCenter
+          margin-top: 12
+
+        HudHeadline
+          id: name
+          anchors.top: hero.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-top: 6
+          height: 22
+          text-align: center
+          text-auto-resize: false
+
+        Label
+          id: grade
+          anchors.top: name.bottom
+          anchors.horizontalCenter: parent.horizontalCenter
+          height: 14
+          text-auto-resize: true
+          font: verdana-11px-antialised
+          phantom: false
+
+        // it slides left until the bonus is between the two marks
+        UIWidget
+          id: reel
+          anchors.top: grade.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-top: 8
+          height: 94
+          background-color: #101010
+          border-width: 1
+          border-color: #00000077
+          clipping: true
+
+          UIWidget
+            id: strip
+            anchors.top: parent.top
+            anchors.left: parent.left
+            margin-top: 8
+            height: 78
+            phantom: true
+            layout:
+              type: horizontalBox
+              spacing: 4
+
+          // the light of the one that came out, over its neighbours too
+          UIWidget
+            id: burst
+            anchors.centerIn: parent
+            size: 330 190
+            image-source: /game_raritybonus/images/forge/glow
+            image-smooth: true
+            opacity: 0
+            phantom: true
+
+          UIWidget
+            id: marker
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 2
+            phantom: true
+
+            UIWidget
+              anchors.top: parent.top
+              anchors.left: parent.left
+              anchors.right: parent.right
+              height: 14
+              background-color: #ffffff
+              phantom: true
+
+            UIWidget
+              anchors.bottom: parent.bottom
+              anchors.left: parent.left
+              anchors.right: parent.right
+              height: 14
+              background-color: #ffffff
+              phantom: true
+
+        UIWidget
+          id: rows
+          anchors.top: reel.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-top: 8
+          height: 128
+          layout:
+            type: verticalBox
+            spacing: 2
+
+        // while it rolls a click anywhere goes straight to the end
+        UIWidget
+          id: skipArea
+          anchors.fill: parent
+          visible: false
+          focusable: false
+          @onClick: modules.game_raritybonus.forgeSkip()
+
+        ForgeMain
+          id: rollButton
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.bottom: parent.bottom
+          @onClick: modules.game_raritybonus.forgeRoll()
+
+        HudQuiet
+          id: oddsButton
+          anchors.left: parent.left
+          anchors.verticalCenter: rollButton.verticalCenter
+          !text: tr('See the chances')
+          @onClick: modules.game_raritybonus.forgeOdds()
+
+        // destroys the item for Rarity XP
+        HudQuiet
+          id: dismantleButton
+          anchors.right: parent.right
+          anchors.verticalCenter: rollButton.verticalCenter
+          !text: tr('Break down')
+          @onClick: modules.game_raritybonus.forgeDismantle()
+
+        // every bonus the item can get, the likeliest first, over the reel
+        // and the lines
+        ForgeInset
+          id: odds
+          anchors.top: grade.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.bottom: rollButton.top
+          margin-top: 8
+          margin-bottom: 8
+          padding: 6
+          visible: false
+
+          ForgeDim
+            id: counts
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            margin-top: 2
+            height: 14
+            text-align: center
+
+          ScrollablePanel
+            id: list
+            anchors.top: counts.bottom
+            anchors.left: parent.left
+            anchors.right: listScroll.left
+            anchors.bottom: parent.bottom
+            margin-top: 6
+            margin-right: 2
+            vertical-scrollbar: listScroll
+            layout:
+              type: verticalBox
+
+          MythosScrollBar
+            id: listScroll
+            anchors.top: counts.bottom
+            anchors.bottom: parent.bottom
+            margin-top: 6
+            anchors.right: parent.right
+            step: 40
+            pixels-scroll: true
+
+      // ---------------------------------------------------- Upgrade
+      UIWidget
+        id: upPage
+        anchors.fill: parent
+        visible: false
+
+        ForgeStage
+          id: stage
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          height: 172
+
+        HudHeadline
+          id: name
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-top: 14
+          height: 22
+          text-align: center
+          text-auto-resize: false
+
+        // an item with no grade to rise to: why, once
+        UIWidget
+          id: top
+          anchors.top: name.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-top: 14
+          height: 150
+          visible: false
+
+          ForgeHero
+            id: hero
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+
+          Label
+            id: grade
+            anchors.top: hero.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 8
+            text-auto-resize: true
+            font: Verdana Bold-11px
+
+          ForgeText
+            id: text
+            anchors.top: grade.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 40
+            text-auto-resize: true
+            color: #dfdfdf
+
+        UIWidget
+          id: pair
+          anchors.top: name.bottom
+          anchors.horizontalCenter: parent.horizontalCenter
+          margin-top: 14
+          size: 232 94
+
+          ForgeHero
+            id: fromBox
+            anchors.left: parent.left
+            anchors.top: parent.top
+
+          UIWidget
+            id: arrow
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: fromBox.verticalCenter
+            size: 24 24
+            image-source: /game_raritybonus/images/forge/arrow
+            image-color: #c0c0c0
+            phantom: true
+
+          ForgeHero
+            id: toBox
+            anchors.right: parent.right
+            anchors.top: parent.top
+
+          Label
+            id: fromGrade
+            anchors.top: fromBox.bottom
+            anchors.horizontalCenter: fromBox.horizontalCenter
+            margin-top: 6
+            text-auto-resize: true
+            font: Verdana Bold-11px
+
+          Label
+            id: toGrade
+            anchors.top: toBox.bottom
+            anchors.horizontalCenter: toBox.horizontalCenter
+            margin-top: 6
+            text-auto-resize: true
+            font: Verdana Bold-11px
+
+        // the odds of the upgrade as one strip, 0 to 100: green is success,
+        // red (at the end) is the item breaking, the dark middle is nothing
+        // happening. The needle runs over it while the server rolls and stops
+        // on the roll (forge.lua, upTick).
+        UIWidget
+          id: odds
+          anchors.top: pair.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin: 48 40 0 40
+          height: 22
+          background-color: #161616
+          border-width: 1
+          border-color: #00000077
+
+          UIWidget
+            id: win
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            margin: 1
+            width: 0
+            background-color: #3f9a45
+            phantom: true
+
+          UIWidget
+            id: lose
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            margin: 1
+            width: 0
+            background-color: #b5362c
+            phantom: true
+
+          UIWidget
+            id: needle
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            margin-left: 1
+            width: 3
+            background-color: #ffffff
+            phantom: true
+            visible: false
+
+        Label
+          id: chance
+          anchors.top: odds.bottom
+          anchors.left: odds.left
+          margin-top: 6
+          text-auto-resize: true
+          font: Verdana Bold-11px
+          color: #60f860
+
+        Label
+          id: breakChance
+          anchors.top: odds.bottom
+          anchors.right: odds.right
+          margin-top: 6
+          text-auto-resize: true
+          font: Verdana Bold-11px
+          color: #f75f5f
+
+        ForgeDim
+          id: nothingChance
+          anchors.top: odds.bottom
+          anchors.horizontalCenter: odds.horizontalCenter
+          margin-top: 6
+          text-auto-resize: true
+
+        // protection against breaking: more gold and Rarity XP, less chance
+        UIWidget
+          id: protectBox
+          anchors.top: chance.bottom
+          anchors.left: odds.left
+          anchors.right: odds.right
+          margin-top: 26
+          height: 44
+
+          ForgeText
+            id: title
+            anchors.top: parent.top
+            anchors.left: parent.left
+            text-auto-resize: true
+            !text: tr('Protect the item')
+
+          ForgeText
+            id: extra
+            anchors.top: parent.top
+            anchors.right: parent.right
+            text-auto-resize: true
+            color: #dfdfdf
+
+          // how much: five steps, forge.lua makes them
+          UIWidget
+            id: steps
+            anchors.top: title.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            margin-top: 8
+            height: 22
+            layout:
+              type: horizontalBox
+              spacing: 4
+
+        UIWidget
+          id: skipArea
+          anchors.fill: parent
+          visible: false
+          focusable: false
+          @onClick: modules.game_raritybonus.forgeSkip()
+
+        ForgeMain
+          id: upButton
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.bottom: parent.bottom
+          @onClick: modules.game_raritybonus.forgeUpgrade()
+
+        // the result, in the page's place
+        UIWidget
+          id: result
+          anchors.fill: parent
+          visible: false
+
+          HudHeadline
+            id: title
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            margin-top: 14
+            height: 22
+            text-align: center
+            text-auto-resize: false
+
+          ForgeHero
+            id: hero
+            anchors.top: title.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 14
+
+          Label
+            id: grade
+            anchors.top: hero.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 8
+            text-auto-resize: true
+            font: Verdana Bold-11px
+
+          ForgeText
+            id: text
+            anchors.top: grade.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            margin: 40 20 0 20
+            height: 48
+            text-align: top
+            text-wrap: true
+            color: #dfdfdf
+
+          MythosPrimaryButton
+            id: okButton
+            anchors.bottom: parent.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            size: 120 34
+            text: OK
+            @onClick: modules.game_raritybonus.forgeCloseResult()
+
+      // ---------------------------------------------------- My bonuses
+      UIWidget
+        id: totalsPage
+        anchors.fill: parent
+        visible: false
+
+        ForgeDim
+          id: from
+          anchors.left: parent.left
+          anchors.bottom: parent.bottom
+          height: 18
+          text-auto-resize: false
+          anchors.right: parent.right
+          !text: tr('Only what you wear counts, plus the Opus.')
+
+        UIWidget
+          id: worn
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          height: 56
+          layout:
+            type: grid
+            cell-size: 83 56
+            cell-spacing: 0
+            num-columns: 8
+
+        MythosSeparator
+          id: wornSep
+          anchors.top: worn.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-top: 6
+
+        ScrollablePanel
+          id: list
+          anchors.top: wornSep.bottom
+          margin-top: 6
+          anchors.left: parent.left
+          anchors.right: listScroll.left
+          anchors.bottom: bag.top
+          margin-right: 4
+          margin-bottom: 4
+          vertical-scrollbar: listScroll
+          layout:
+            type: grid
+            cell-size: 326 22
+            cell-spacing: 0
+            num-columns: 2
+
+        MythosScrollBar
+          id: listScroll
+          anchors.top: wornSep.bottom
+          margin-top: 6
+          anchors.bottom: from.top
+          anchors.right: parent.right
+          step: 22
+          pixels-scroll: true
+
+        ForgeDim
+          id: none
+          anchors.centerIn: parent
+          text-auto-resize: true
+          text-align: center
+          visible: false
+
+        // the rare items he carries and does not wear
+        UIWidget
+          id: bag
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.bottom: from.top
+          margin-bottom: 6
+          height: 58
+          visible: false
+
+          ForgeDim
+            id: caption
+            anchors.left: parent.left
+            anchors.top: parent.top
+            text-auto-resize: true
+            color: #f7a55f
+            !text: tr('In the backpack, not counting:')
+
+          UIWidget
+            id: slots
+            anchors.left: parent.left
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            anchors.top: caption.bottom
+            margin-top: 4
+            layout:
+              type: grid
+              cell-size: 326 40
+              cell-spacing: 2
+              num-columns: 2
+
+          ForgeDim
+            id: more
+            anchors.right: parent.right
+            anchors.top: parent.top
+            margin-right: 8
+            text-auto-resize: true

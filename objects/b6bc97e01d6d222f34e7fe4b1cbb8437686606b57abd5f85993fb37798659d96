@@ -1,0 +1,28 @@
+MainWindow
+  id: deathWindow
+  !text: tr('You are dead')
+  &baseWidth: 350
+  &baseHeight: 15
+
+  Label
+    id: labelText
+    width: 550
+    height: 140
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 10
+    margin-top: 2
+
+  MythosButton
+    id: buttonOk
+    !text: tr('Ok')
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-left: 160
+
+  MythosButton
+    id: buttonCancel
+    !text: tr('Cancel')
+    anchors.left: prev.right
+    anchors.bottom: parent.bottom
+    margin-left: 5

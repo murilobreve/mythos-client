@@ -1,0 +1,57 @@
+TextMessageLabel < UILabel
+  font: verdana-11px-rounded
+  text-align: center
+  text-wrap: true
+  text-auto-resize: true
+  margin-bottom: 2
+  visible: false
+
+Panel
+  anchors.fill: gameMapPanel
+  focusable: false
+
+  // looks, warnings and events: one at a time (textmessage.lua, notice),
+  // near the top of the map, clear of the character
+  Panel
+    id: centerTextMessagePanel
+    layout:
+      type: verticalBox
+      fit-children: true
+    width: 380
+    anchors.centerIn: parent
+
+    TextMessageLabel
+      id: middleCenterLabel
+
+  // the experience of the last kills, to the right of the character
+  TextMessageLabel
+    id: experienceLabel
+    font: verdana-10px-rounded
+    color: #e8e0c8
+    text-wrap: false
+    text-align: left
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.horizontalCenter
+    margin-left: 168
+
+  TextMessageLabel
+    id: privateLabel
+    anchors.top: parent.top
+    anchors.bottom: centerTextMessagePanel.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    text-auto-resize: false
+    width: 290
+
+  TextMessageLabel
+    id: statusLabel
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 7
+    width: 330
+
+  // what a hotkey used ("Usando: health potion"), over the status line
+  TextMessageLabel
+    id: hotkeyCenterLabel
+    anchors.bottom: statusLabel.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    width: 300

@@ -1,0 +1,50 @@
+MythosWindow
+  id: setLootTarget
+  !text: tr('Set Loot Target')
+  size: 360 152
+  @onClose:
+  @onEscape: self:hide()
+
+  Panel
+    id: contentPanel
+    anchors.fill: parent
+
+    UIWidget
+      id: text
+      size: 321 37
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-left: 1
+      image-source: /images/game/analyzer/labels/loot
+
+    TextEdit
+      id: lootTarget
+      size: 328 16
+      focusable: true
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 6
+      !placeholder: tr('0')
+      only-number: true
+      @onTextChange: modules.game_analyser.checkNumber(self, self:getText())
+
+    HorizontalSeparator
+      id: separator
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 11
+
+    MythosButton
+      id: cancel
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      !text: tr('Cancel')
+
+    MythosButton
+      id: ok
+      anchors.bottom: parent.bottom
+      anchors.right: prev.left
+      margin-right: 8
+      !text: tr('Ok')

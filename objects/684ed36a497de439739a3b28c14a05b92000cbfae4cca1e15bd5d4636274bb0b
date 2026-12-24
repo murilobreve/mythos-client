@@ -1,0 +1,9 @@
+Module
+  name: game_truco
+  description: Truco - played on the map at the tables of the tavern, with the arrows and Space
+  author: Mythos
+  website: https://mythosot.com.br
+  sandboxed: true
+  scripts: [ truco ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,894 @@
+// The Heal Bot window (healbot.lua fills it). Pages on the left, each with
+// its parts in captioned panels (BrevesSection); a rule is one row of a
+// sunken list: on/off, the picture, the spell or potion, when it is used,
+// and its order buttons. The bot's own switch and what it did last are at
+// the bottom, with Close.
+
+// a page button: its picture, its name and, at the right, how many of its
+// rules are on (healbot.lua, refreshNav)
+HealBotCategory < BrevesTab
+  height: 22
+  margin-top: 2
+  text-align: left
+  text-offset: 30 0
+  // Button moves its text to "1 1" while pressed, on or checked: with the
+  // text on the left that put the name over the icon for as long as the
+  // mouse button was down
+  $pressed:
+    text-offset: 30 0
+  $on:
+    text-offset: 30 0
+  $checked:
+    text-offset: 30 0
+
+  UIWidget
+    id: icon
+    size: 13 13
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 10
+    phantom: true
+
+  Label
+    id: count
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+    font: verdana-11px-antialised
+    color: #909090
+    text-auto-resize: true
+    phantom: true
+
+// a switch whose state must be seen at once (the bot, the caster): pressed
+// and a green light while on, raised and a red light while off
+HealBotPower < MythosButton
+  size: 150 22
+  text-align: left
+  text-offset: 26 0
+  $pressed:
+    text-offset: 26 0
+  $on:
+    text-offset: 26 0
+  $checked:
+    text-offset: 26 0
+
+  UIWidget
+    id: led
+    size: 10 10
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 9
+    border-width: 1
+    border-color: #000000
+    background-color: #f75f5f
+    phantom: true
+
+// a part of a page: Tibia's panel with its caption on top
+HealBotSection < BrevesSection
+
+// one line saying what a part does (the long story is in tooltips)
+HealBotHint < BrevesNote
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+
+// the sunken list of a part's rules; the rows stack inside and it is as
+// tall as they are
+HealBotList < UIWidget
+  background-color: #404040
+  border-width: 1
+  border-color: #00000077
+  padding: 1
+  layout:
+    type: verticalBox
+    fit-children: true
+
+// what an empty list says
+HealBotEmpty < Label
+  height: 44
+  font: verdana-11px-antialised
+  color: #909090
+  text-align: center
+
+// opens the next empty rule of a list (healbot.lua: addRuleList)
+HealBotAdd < MythosButton
+  padding: 4 14
+  text-auto-resize: true
+  $pressed:
+    text-offset: 0 0
+
+// "2 of 6", beside the add button
+HealBotCounter < Label
+  font: verdana-11px-antialised
+  color: #909090
+  text-auto-resize: true
+
+HealBotSlider < MythosHSlider
+  width: 78
+  minimum: 1
+  maximum: 99
+  step: 1
+
+// the percentage, typed; the slider follows it (healbot.lua)
+HealBotPercent < MythosTextEdit
+  width: 34
+  height: 20
+  max-length: 2
+  text-align: center
+
+// a word between the boxes of a row ("below", "for")
+HealBotWord < Label
+  font: verdana-11px-antialised
+  color: #909090
+  text-auto-resize: true
+
+// the small square buttons of a row: earlier, later, remove
+HealBotIconButton < MythosButton
+  size: 20 20
+  $pressed:
+    text-offset: 0 0
+
+  UIWidget
+    id: glyph
+    size: 10 10
+    anchors.centerIn: parent
+    margin-left: 1
+    margin-top: 1
+    phantom: true
+
+// the dark box a spell's picture sits in
+HealBotIcon < UIWidget
+  size: 32 32
+  background-color: #1b1b1b
+  border-width: 1
+  border-color: #000000
+
+// ---------------------------------------------------------------------------
+// rows
+// ---------------------------------------------------------------------------
+
+// a row of a list: on or off, then what HealBotIconRow and HealBotRow add;
+// the rows a shade apart (healbot.lua sets the background), lighter under
+// the mouse
+HealBotCheckRow < UIWidget
+  height: 40
+
+  QtCheckBox
+    id: enabled
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+
+// ... and the picture of its spell
+HealBotIconRow < HealBotCheckRow
+  HealBotIcon
+    id: icon
+    anchors.left: enabled.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+
+// ... and the spell or potion it uses
+HealBotRow < HealBotIconRow
+  MythosComboBox
+    id: choice
+    width: 168
+    anchors.left: icon.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    text-align: left
+    text-offset: 6 1
+
+// a rule of a list in order: it moves up and down and comes out
+HealBotOrderedRow < HealBotRow
+  HealBotIconButton
+    id: remove
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+
+  HealBotIconButton
+    id: down
+    anchors.right: remove.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 2
+
+  HealBotIconButton
+    id: up
+    anchors.right: down.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 2
+
+// "[Health] below [slider] [70] %"
+HealBotStatRow < HealBotOrderedRow
+  MythosComboBox
+    id: stat
+    width: 66
+    anchors.left: choice.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 10
+
+  HealBotWord
+    id: word
+    anchors.left: stat.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    !text: tr('below')
+
+  HealBotSlider
+    id: below
+    anchors.left: word.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+
+  HealBotPercent
+    id: belowEdit
+    anchors.left: below.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+
+  HealBotWord
+    id: belowLabel
+    anchors.left: belowEdit.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    color: #c0c0c0
+    text: %
+
+SpellRule < HealBotStatRow
+
+PotionRule < HealBotStatRow
+  Item
+    id: item
+    size: 32 32
+    anchors.left: enabled.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    virtual: true
+
+// "[spell] [whole party] below [slider] [60] %"
+FriendRule < HealBotOrderedRow
+  // the whole party, anyone, or one party member
+  MythosComboBox
+    id: target
+    width: 108
+    anchors.left: choice.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    text-align: left
+    text-offset: 6 1
+    !tooltip: tr('Who to heal')
+
+  HealBotWord
+    id: word
+    anchors.left: target.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    !text: tr('below')
+
+  HealBotSlider
+    id: below
+    width: 70
+    anchors.left: word.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+
+  HealBotPercent
+    id: belowEdit
+    anchors.left: below.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+
+  HealBotWord
+    id: belowLabel
+    anchors.left: belowEdit.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    color: #c0c0c0
+    text: %
+
+// a support spell with a word after it (haste: "also when paralyzed")
+SupportRule < HealBotRow
+  HealBotWord
+    id: note
+    anchors.left: choice.right
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 12
+    margin-right: 8
+    text-auto-resize: false
+
+// a support spell used from a percentage on: the magic shield ("health up
+// to"), the training ("mana from")
+LevelRule < HealBotRow
+  HealBotWord
+    id: label
+    anchors.left: choice.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 12
+
+  HealBotSlider
+    id: below
+    anchors.left: label.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+
+  HealBotPercent
+    id: belowEdit
+    anchors.left: below.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+
+  HealBotWord
+    id: belowLabel
+    anchors.left: belowEdit.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    color: #c0c0c0
+    text: %
+
+// the magic shield ("health up to": 10 to 100) and the training ("mana
+// from") are LevelRules; healbot.lua sets their words and ranges
+
+// exana vita: the health from which the magic shield is taken off (no
+// choice: the vocation's one spell)
+UnshieldRule < HealBotIconRow
+  HealBotWord
+    id: label
+    anchors.left: icon.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    color: #c0c0c0
+    !text: tr('Remove the shield (exana vita): health from')
+
+  HealBotSlider
+    id: below
+    anchors.left: label.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    minimum: 20
+
+  HealBotPercent
+    id: belowEdit
+    anchors.left: below.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+
+  HealBotWord
+    id: belowLabel
+    anchors.left: belowEdit.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    color: #c0c0c0
+    text: %
+
+// a plain switch row: the box and what it does (the cures, auto food, anti
+// idle, the potion messages); `icons` holds the pictures of its spells
+SwitchRule < UIWidget
+  height: 26
+
+  QtCheckBox
+    id: enabled
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    margin-right: 8
+    height: 16
+    font: verdana-11px-antialised
+    color: #c0c0c0
+    text-offset: 22 1
+
+// the cures: the switch over the pictures of the spells it may cast
+CureRule < HealBotCheckRow
+  HealBotWord
+    id: note
+    anchors.left: enabled.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    color: #c0c0c0
+
+  UIWidget
+    id: icons
+    anchors.left: note.right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-left: 10
+    margin-top: 4
+    margin-bottom: 4
+    layout:
+      type: horizontalBox
+      spacing: 4
+
+// ---------------------------------------------------------------------------
+// pages
+// ---------------------------------------------------------------------------
+
+HealBotPage < UIWidget
+  anchors.fill: parent
+  visible: false
+
+// a page of one list: the part fills the page, its hint on top, the list,
+// and under it the add button and how many rules it holds
+HealBotListSection < HealBotSection
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  anchors.left: parent.left
+  anchors.right: parent.right
+
+  HealBotList
+    id: list
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+  HealBotAdd
+    id: add
+    anchors.top: list.bottom
+    anchors.left: parent.left
+    margin-top: 8
+
+  // how the list works, under the mouse
+  MythosInfo
+    id: info
+    anchors.verticalCenter: add.verticalCenter
+    anchors.right: parent.right
+
+  HealBotCounter
+    id: counter
+    anchors.verticalCenter: add.verticalCenter
+    anchors.right: info.left
+    margin-right: 8
+
+// a part of switches and support rules: a sunken list and an optional hint
+// under it; healbot.lua sizes it to its rows
+HealBotGroup < HealBotSection
+  height: 60
+
+  HealBotList
+    id: list
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+  MythosInfo
+    id: hint
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: -21
+    visible: false
+
+// The caster page (healbot.lua, fillCaster): its switch, the preset and its
+// name, the options, and the list of rules that scrolls. A rule is one
+// line: its place in the order, on or off, the spell (or rune), the mana it
+// needs left, the health its target must still have, how many monsters it
+// waits for, and the buttons that move it up or down and take it out. The
+// boxes are anchored from the right, so the names of the columns
+// (CasterHeading) stand over them whatever the width.
+CasterRow < UIWidget
+  height: 40
+
+  Label
+    id: order
+    width: 16
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    font: verdana-11px-antialised
+    color: #909090
+    text-align: center
+
+  QtCheckBox
+    id: enabled
+    anchors.left: order.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+
+  HealBotIconButton
+    id: remove
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+
+  HealBotIconButton
+    id: down
+    anchors.right: remove.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 2
+
+  HealBotIconButton
+    id: up
+    anchors.right: down.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 2
+
+  MythosComboBox
+    id: count
+    width: 50
+    anchors.right: up.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 12
+
+  HealBotPercent
+    id: hp
+    anchors.right: count.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 22
+
+CasterSpellRow < CasterRow
+  HealBotIcon
+    id: icon
+    anchors.left: enabled.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+
+  HealBotPercent
+    id: below
+    anchors.right: hp.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 22
+
+  MythosComboBox
+    id: choice
+    anchors.left: icon.right
+    anchors.right: below.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    margin-right: 22
+    text-align: left
+    text-offset: 6 1
+
+CasterRuneRow < CasterRow
+  Item
+    id: item
+    size: 32 32
+    anchors.left: enabled.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    virtual: true
+
+  MythosComboBox
+    id: choice
+    anchors.left: item.right
+    anchors.right: hp.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    margin-right: 78
+    text-align: left
+    text-offset: 6 1
+
+// the name of a column, in the middle over its box
+CasterColumn < Label
+  width: 56
+  anchors.bottom: parent.bottom
+  margin-bottom: 2
+  font: verdana-11px-antialised
+  color: #909090
+  text-align: center
+
+// the heading of a part of the list ("Spells", "Runes") and, at the right,
+// the names of the columns of its rules. The margins are those of a rule's
+// boxes plus the list's own border.
+CasterHeading < UIWidget
+  height: 24
+
+  CasterColumn
+    id: count
+    width: 58
+    anchors.right: parent.right
+    margin-right: 79
+    !text: tr('monsters')
+
+  CasterColumn
+    id: hp
+    anchors.right: parent.right
+    margin-right: 148
+    !text: tr('target %')
+    !tooltip: tr('Used only on a target with this much health or more. 0: on any.')
+
+  CasterColumn
+    id: mana
+    anchors.right: parent.right
+    margin-right: 204
+    !text: tr('mana %')
+    !tooltip: tr('Cast only with this much mana or more.')
+
+  Label
+    id: title
+    anchors.left: parent.left
+    anchors.right: mana.left
+    anchors.bottom: parent.bottom
+    margin-left: 4
+    margin-bottom: 2
+    margin-right: 6
+    font: verdana-11px-antialised
+    color: #dfdfdf
+
+CasterPage < UIWidget
+  anchors.fill: parent
+  visible: false
+
+  HealBotSection
+    id: head
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 146
+    !text: tr('Auto cast')
+
+    HealBotPower
+      id: on
+      anchors.top: parent.top
+      anchors.left: parent.left
+
+    MythosTextEdit
+      id: presetName
+      anchors.verticalCenter: on.verticalCenter
+      anchors.right: parent.right
+      width: 116
+      height: 20
+      max-length: 16
+
+    MythosComboBox
+      id: preset
+      anchors.verticalCenter: on.verticalCenter
+      anchors.right: presetName.left
+      margin-right: 6
+      width: 130
+      text-align: left
+      text-offset: 6 1
+
+    HealBotWord
+      id: presetLabel
+      anchors.verticalCenter: on.verticalCenter
+      anchors.right: preset.left
+      margin-right: 6
+      !text: tr('Preset')
+
+    QtCheckBox
+      id: noPlayers
+      anchors.top: on.bottom
+      anchors.left: parent.left
+      margin-top: 12
+      margin-left: 2
+      width: 300
+      font: verdana-11px-antialised
+      color: #c0c0c0
+      text-offset: 20 1
+      !text: tr('Wait with a stranger on screen')
+
+    QtCheckBox
+      id: runesFirst
+      anchors.verticalCenter: noPlayers.verticalCenter
+      anchors.left: parent.horizontalCenter
+      margin-left: 14
+      width: 280
+      font: verdana-11px-antialised
+      color: #c0c0c0
+      text-offset: 20 1
+      !text: tr('Runes before the spells')
+
+    QtCheckBox
+      id: autoAttack
+      anchors.top: noPlayers.bottom
+      anchors.left: parent.left
+      margin-top: 12
+      margin-left: 2
+      font: verdana-11px-antialised
+      color: #c0c0c0
+      // (as wide as its words: healbot.lua)
+      width: 230
+      text-offset: 20 1
+      !text: tr('Attack the next monster by itself')
+
+    // which monster the auto attack takes
+    MythosComboBox
+      id: pick
+      anchors.verticalCenter: autoAttack.verticalCenter
+      anchors.left: autoAttack.right
+      margin-left: 8
+      width: 110
+      text-align: left
+      text-offset: 6 1
+
+    // no attack with the character's own health under this
+    QtCheckBox
+      id: safe
+      anchors.top: autoAttack.bottom
+      anchors.left: parent.left
+      margin-top: 12
+      margin-left: 2
+      font: verdana-11px-antialised
+      color: #c0c0c0
+      // (as wide as its words: healbot.lua)
+      width: 230
+      text-offset: 20 1
+      !text: tr('Stop attacking with my health under')
+
+    HealBotPercent
+      id: safeHp
+      anchors.verticalCenter: safe.verticalCenter
+      anchors.left: safe.right
+      margin-left: 8
+
+    HealBotWord
+      id: safePercent
+      anchors.left: safeHp.right
+      anchors.verticalCenter: safeHp.verticalCenter
+      margin-left: 3
+      color: #c0c0c0
+      text: %
+
+  HealBotSection
+    id: rules
+    anchors.top: head.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 6
+    !text: tr('Attack spells and runes')
+
+    MythosScrollBar
+      id: scroll
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      step: 20
+      pixels-scroll: true
+
+    ScrollablePanel
+      id: list
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: scroll.left
+      anchors.bottom: parent.bottom
+      margin-right: 4
+      vertical-scrollbar: scroll
+      layout:
+        type: verticalBox
+        spacing: 0
+
+MythosWindowMedium
+  id: healBotWindow
+  !text: tr('Heal Bot')
+  @onEscape: modules.game_healbot.hide()
+
+  UIWidget
+    id: categories
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: separator.top
+    width: 140
+    margin-bottom: 8
+    padding: 4 4 4 4
+    image-source: /images/ui/panel_flat
+    image-border: 1
+    layout: verticalBox
+
+    HealBotCategory
+      id: healing
+      !text: tr('Heal spells')
+      !tooltip: tr('Spells that heal you')
+    HealBotCategory
+      id: potions
+      !text: tr('Potions')
+      !tooltip: tr('Health and mana potions')
+    HealBotCategory
+      id: friends
+      !text: tr('Friends')
+      !tooltip: tr('Spells that heal your party')
+    HealBotCategory
+      id: support
+      !text: tr('Support')
+      !tooltip: tr('Magic shield, haste, cures, training, food and anti idle')
+    HealBotCategory
+      id: caster
+      !text: tr('Auto cast')
+      !tooltip: tr('Attack spells and runes, cast by themselves')
+    HealBotCategory
+      id: loot
+      !text: tr('Loot')
+      !tooltip: tr('What the auto loot picks up')
+
+  UIWidget
+    id: content
+    anchors.top: parent.top
+    anchors.left: categories.right
+    anchors.right: parent.right
+    anchors.bottom: separator.top
+    margin-left: 8
+    margin-bottom: 8
+
+    HealBotPage
+      id: healingPage
+      HealBotListSection
+        id: section
+        !text: tr('Healing spells')
+
+    HealBotPage
+      id: potionsPage
+      HealBotGroup
+        id: alerts
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        !text: tr('Messages')
+      HealBotListSection
+        id: section
+        anchors.bottom: alerts.top
+        margin-bottom: 6
+        !text: tr('Potions')
+
+    HealBotPage
+      id: friendsPage
+      HealBotListSection
+        id: section
+        !text: tr('Heal friends')
+
+    HealBotPage
+      id: supportPage
+      layout:
+        type: verticalBox
+        spacing: 6
+
+    CasterPage
+      id: casterPage
+
+    HealBotPage
+      id: lootPage
+      HealBotSection
+        id: section
+        anchors.top: parent.top
+        height: 110
+        anchors.left: parent.left
+        anchors.right: parent.right
+        !text: tr('Auto loot')
+
+        BrevesLabel
+          id: state
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          text-wrap: true
+          text-auto-resize: true
+
+        BrevesNote
+          id: hint
+          anchors.top: state.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-top: 4
+          !text: tr('The server loots each monster you kill by your list.')
+
+        MythosPrimaryButton
+          id: open
+          anchors.top: hint.bottom
+          anchors.left: parent.left
+          margin-top: 10
+          size: 180 22
+          !text: tr('Choose what to loot')
+
+  MythosFootLine
+    id: separator
+
+  HealBotPower
+    id: master
+    anchors.left: parent.left
+    anchors.verticalCenter: ok.verticalCenter
+    !tooltip: tr('Turns the whole Heal Bot on or off. A key for it: Options, Hotkeys, Heal Bot.')
+    @onClick: modules.game_healbot.setRunning(not self:isOn())
+
+  Label
+    id: status
+    anchors.left: master.right
+    anchors.right: ok.left
+    anchors.verticalCenter: ok.verticalCenter
+    margin-left: 12
+    margin-right: 12
+    font: verdana-11px-antialised
+    color: #909090
+    text-auto-resize: false
+
+  MythosCloseButton
+    id: ok
+    @onClick: modules.game_healbot.hide()
