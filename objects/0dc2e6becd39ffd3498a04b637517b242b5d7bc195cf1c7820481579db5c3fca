@@ -1,0 +1,249 @@
+// Truco on the map (truco.lua): no window. The cards lie on the tavern's
+// table itself; under the map's middle is the player's hand, over it the
+// score, both boxes of the HUD kit (data/styles/60-hud.otui).
+
+// a card on the table (the script sets its picture and its place)
+TrucoCard < UIWidget
+  size: 50 70
+  image-smooth: true
+  phantom: true
+  focusable: false
+
+// a card somebody still holds, face down before him
+TrucoBack < UIWidget
+  size: 14 20
+  image-source: /game_truco/images/cards/mini
+  phantom: true
+  focusable: false
+
+TrucoTag < UILabel
+  font: Verdana-10px-antialiased
+  color: #ffffff
+  background-color: #000000a0
+  padding: 1 4
+  text-auto-resize: true
+  text-align: center
+  phantom: true
+  focusable: false
+
+// over whoever has to act: an arrow, and his time under him
+TrucoArrow < UIWidget
+  size: 18 16
+  image-source: /game_truco/images/turn
+  phantom: true
+  focusable: false
+
+TrucoTime < UIWidget
+  height: 6
+  background-color: #000000b0
+  border-width: 1
+  border-color: #000000
+  phantom: true
+  focusable: false
+
+  UIWidget
+    id: fill
+    anchors.left: parent.left
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    margin: 1
+    width: 0
+    background-color: #60f860
+    phantom: true
+
+// a shout ("TRUCO!"), over the seat that gives it
+TrucoCry < UIWidget
+  image-smooth: true
+  phantom: true
+  focusable: false
+
+// ------------------------------------------------------------- the score
+TrucoScore < HudCard
+  size: 400 28
+  padding: 4 8
+  anchors.top: parent.top
+  anchors.horizontalCenter: parent.horizontalCenter
+  margin-top: 0
+  phantom: true
+
+  HudHeadline
+    id: points
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    text-align: center
+
+  HudTitle
+    id: us
+    anchors.right: points.left
+    anchors.verticalCenter: points.verticalCenter
+    margin-right: 12
+    color: #9fe89f
+
+  HudTitle
+    id: them
+    anchors.left: points.right
+    anchors.verticalCenter: points.verticalCenter
+    margin-left: 12
+    color: #f7c58f
+
+  // the hand's three rounds: green ours, orange theirs, grey a tie
+  UIWidget
+    id: rounds
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    size: 48 12
+    phantom: true
+
+  HudLine
+    id: manilha
+    anchors.left: rounds.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    color: #e8c77a
+
+  HudTitle
+    id: worth
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    color: #e8c77a
+
+TrucoRound < UIWidget
+  size: 12 12
+  background-color: #1c1c1c
+  border-width: 1
+  border-color: #6a6a6a
+  phantom: true
+
+// ------------------------------------------------------------- the hand
+TrucoHand < UIWidget
+  size: 340 187
+  anchors.bottom: parent.bottom
+  anchors.horizontalCenter: parent.horizontalCenter
+  margin-bottom: 6
+  phantom: true
+  focusable: false
+
+TrucoHandCard < UIButton
+  size: 83 117
+  image-smooth: true
+  phantom: false
+  focusable: false
+  change-cursor-image: true
+  cursor: pointer
+
+// what is happening and what each key does now
+TrucoPrompt < HudCard
+  height: 56
+  padding: 5 10
+  anchors.bottom: parent.bottom
+  anchors.horizontalCenter: parent.horizontalCenter
+  phantom: false
+
+  // his time to act, along the box's top edge
+  UIWidget
+    id: time
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: -3
+    margin-left: -8
+    height: 3
+    width: 0
+    background-color: #60f860
+    phantom: true
+
+  HudTitle
+    id: text
+    anchors.top: parent.top
+    margin-top: 2
+    anchors.horizontalCenter: parent.horizontalCenter
+
+  UIWidget
+    id: keys
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    height: 22
+    phantom: true
+
+// a key cap and what it does; pressed with the mouse too
+TrucoKey < UIButton
+  height: 22
+  phantom: false
+  focusable: false
+  change-cursor-image: true
+  cursor: pointer
+
+  UILabel
+    id: cap
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    height: 18
+    padding: 0 6
+    font: verdana-11px-antialised
+    color: #ffffff
+    text-align: center
+    text-auto-resize: true
+    image-source: /images/ui/hud/button
+    image-border: 3
+    phantom: true
+
+  UILabel
+    id: word
+    anchors.left: cap.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 5
+    height: 14
+    font: verdana-11px-antialised
+    color: #dfdfdf
+    text-align: left
+    text-auto-resize: true
+    phantom: true
+  $hover:
+    opacity: 0.8
+
+// giving the match up, right of the keys: one place the whole match
+TrucoQuit < HudButton
+  size: 84 24
+  padding: 0 4
+  text-auto-resize: false
+
+// the signs to the partner, a column beside the hand
+TrucoSigns < HudCard
+  width: 74
+  padding: 4
+  phantom: false
+  layout:
+    type: verticalBox
+    spacing: 2
+    fit-children: true
+
+  HudLine
+    text-auto-resize: false
+    text-align: center
+    !text: 'Sinais'
+
+// what the table is worth, for who sat first
+TrucoStakes < HudCard
+  width: 92
+  padding: 4
+  phantom: false
+  layout:
+    type: verticalBox
+    spacing: 2
+    fit-children: true
+
+  HudLine
+    text-auto-resize: false
+    text-align: center
+    !text: 'Valendo'
+
+TrucoStake < HudButton
+  height: 18
+  padding: 0 4
+  text-auto-resize: false
+  $on:
+    color: #60f860
+
+TrucoSign < HudButton
+  height: 18
+  padding: 0 4
+  text-auto-resize: false
