@@ -1,0 +1,728 @@
+// The Rarity Market window (raritymarket.lua fills it). Three pages under the
+// title (Comprar, Vender, Minhas ofertas) share one layout: on the left a
+// showcase, a card per item with its picture on the light of its grade, its
+// name and its price, twenty to a page; on the right the item under the mouse
+// (or the chosen one) with everything else about it and, for the chosen one,
+// what can be done with it.
+
+// one item: picture / name / price (or, to sell, where it is)
+MarketCard < UIWidget
+  focusable: true
+  background-color: #1b1e21
+  border-width: 1
+  border-color: #1b1e21
+  padding: 1
+  $hover !focus:
+    background-color: #2a2e33
+    border-color: #2a2e33
+  $focus:
+    background-color: #24282c
+    border-color: #e4e7ea
+
+  // the light of the grade (raritymarket.lua colours it)
+  UIWidget
+    id: glow
+    anchors.fill: parent
+    image-source: /game_raritymarket/images/glow
+    phantom: true
+
+  UIWidget
+    id: bar
+    height: 2
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    phantom: true
+
+  UIItem
+    id: item
+    size: 64 64
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 4
+    virtual: true
+    phantom: true
+
+  // the time an auction has left
+  Label
+    id: time
+    anchors.top: parent.top
+    anchors.right: parent.right
+    height: 16
+    padding: 0 4
+    text-horizontal-auto-resize: true
+    text-align: center
+    background-color: alpha
+    font: verdana-11px-antialised
+    color: #909090
+    phantom: true
+    visible: false
+
+  Label
+    id: name
+    anchors.top: item.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 1
+    height: 14
+    text-align: center
+    font: verdana-11px-antialised
+    color: #c2c6cc
+    phantom: true
+
+  // the price and its coin, centred together
+  UIWidget
+    id: sale
+    height: 16
+    anchors.top: name.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 1
+    layout:
+      type: horizontalBox
+      fit-children: true
+      spacing: 4
+    phantom: true
+
+    Label
+      id: price
+      text-auto-resize: true
+      font: Verdana Bold-13px
+      color: #ffffff
+      phantom: true
+
+    UIWidget
+      id: gold
+      size: 12 12
+      image-source: /images/game/prey/prey_gold
+      image-rect: 0 2 12 12
+      phantom: true
+
+MarketTab < BrevesTab
+  size: 130 22
+  anchors.top: parent.top
+
+// buy, bid, sell: the one gold thing of the window
+MarketButton < UIButton
+  background-color: #a67a30
+  font: verdana-11px-antialised
+  color: #ffffff
+  $hover !disabled:
+    background-color: #bd8d3b
+  $pressed:
+    background-color: #8c6627
+  $disabled:
+    background-color: #2a2e33
+    color: #c0c0c066
+
+// a grade of the quick filter over the list (its words in the grade colour)
+GradeChip < MythosTab
+  height: 22
+
+AffixLine < Label
+  height: 15
+  font: verdana-11px-antialised
+  color: #60f860
+  text-align: center
+
+// "name: value" (the value at the right, a gold coin after a price)
+FactRow < UIWidget
+  height: 16
+
+  Label
+    id: caption
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    font: verdana-11px-antialised
+    color: #909090
+    text-auto-resize: true
+
+  UIWidget
+    id: gold
+    size: 12 12
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    image-source: /images/game/prey/prey_gold
+    visible: false
+
+  Label
+    id: value
+    anchors.right: parent.right
+    anchors.left: caption.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    text-align: right
+    font: verdana-11px-antialised
+    color: #c0c0c0
+
+// a caption at the left of an input of the action box
+InputRow < Panel
+  height: 22
+
+  Label
+    id: caption
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    font: verdana-11px-antialised
+    color: #c0c0c0
+    text-auto-resize: true
+
+// the showcase: five cards a line
+MarketList < UIScrollArea
+  focusable: false
+  layout:
+    type: grid
+    cell-size: 121 104
+    cell-spacing: 8
+    num-columns: 5
+
+ListCaption < Label
+  height: 16
+  font: verdana-11px-antialised
+  color: #909090
+
+EmptyNote < Label
+  font: verdana-11px-antialised
+  color: #909090
+  text-align: center
+  text-wrap: true
+  visible: false
+
+MythosWindowLarge
+  id: rarityMarketWindow
+  !text: tr('Rarity Market')
+  @onEscape: modules.game_raritymarket.hide()
+
+  MarketTab
+    id: browseTab
+    anchors.left: parent.left
+    !text: tr('Buy')
+    !tooltip: tr('Items other players are selling or auctioning')
+    @onClick: modules.game_raritymarket.selectTab('browse')
+
+  MarketTab
+    id: sellTab
+    anchors.left: prev.right
+    margin-left: 4
+    !text: tr('Sell')
+    !tooltip: tr('Put a rare item of your backpack, loot pouch or depot up for sale')
+    @onClick: modules.game_raritymarket.selectTab('sell')
+
+  MarketTab
+    id: myTab
+    anchors.left: prev.right
+    margin-left: 4
+    !text: tr('My offers')
+    !tooltip: tr('What you are selling, the auctions you lead and what you sold')
+    @onClick: modules.game_raritymarket.selectTab('my')
+
+  UIWidget
+    id: bankGold
+    size: 12 12
+    anchors.right: parent.right
+    anchors.verticalCenter: browseTab.verticalCenter
+    image-source: /images/game/prey/prey_gold
+
+  Label
+    id: bankLabel
+    anchors.right: bankGold.left
+    anchors.verticalCenter: browseTab.verticalCenter
+    margin-right: 5
+    text-auto-resize: true
+    font: verdana-11px-antialised
+    color: #c0c0c0
+    phantom: false
+    !tooltip: tr('Purchases and bids are paid from your bank balance; sales are paid into it')
+
+  MythosSeparator
+    id: topSep
+    anchors.top: browseTab.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+
+  // ---------------------------------------------------------------- browse
+  Panel
+    id: browsePanel
+    anchors.top: topSep.bottom
+    anchors.left: parent.left
+    anchors.bottom: bottomSep.top
+    margin-top: 8
+    margin-bottom: 8
+    width: 652
+
+    MythosTextEdit
+      id: searchEdit
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: categoryBox.left
+      margin-right: 4
+      height: 22
+      !placeholder: tr('Search by name...')
+      @onTextChange: modules.game_raritymarket.onSearchChanged()
+
+    MythosComboBox
+      id: categoryBox
+      anchors.top: parent.top
+      anchors.right: sortBox.left
+      margin-right: 4
+      size: 128 22
+
+    MythosComboBox
+      id: sortBox
+      anchors.top: parent.top
+      anchors.right: parent.right
+      size: 128 22
+
+    // the grade quick filter (raritymarket.lua makes the chips: GRADE_CHIPS)
+    Panel
+      id: grades
+      anchors.top: searchEdit.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4
+      height: 22
+      layout:
+        type: horizontalBox
+        spacing: 4
+
+    MarketList
+      id: offersList
+      anchors.top: grades.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: prevPage.top
+      margin-top: 6
+      margin-bottom: 4
+      // a page (custom_market.lua: MARKET_PAGE_SIZE) fits whole: no scroll bar
+      layout:
+        type: grid
+        cell-size: 124 104
+        cell-spacing: 8
+        num-columns: 5
+
+    EmptyNote
+      id: offersEmpty
+      anchors.left: offersList.left
+      anchors.right: offersList.right
+      anchors.verticalCenter: offersList.verticalCenter
+      margin-left: 20
+      margin-right: 20
+      height: 32
+
+    MythosButton
+      id: clearFilters
+      anchors.top: offersEmpty.bottom
+      anchors.horizontalCenter: offersList.horizontalCenter
+      margin-top: 6
+      size: 120 22
+      visible: false
+      !text: tr('Clear filters')
+      @onClick: modules.game_raritymarket.clearFilters()
+
+    MythosButton
+      id: prevPage
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      size: 86 22
+      !text: tr('< Previous')
+      @onClick: modules.game_raritymarket.changePage(-1)
+
+    MythosButton
+      id: nextPage
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      size: 86 22
+      !text: tr('Next >')
+      @onClick: modules.game_raritymarket.changePage(1)
+
+    Label
+      id: pageLabel
+      anchors.left: prevPage.right
+      anchors.right: nextPage.left
+      anchors.verticalCenter: prevPage.verticalCenter
+      text-align: center
+      font: verdana-11px-antialised
+      color: #909090
+
+  // ---------------------------------------------------------------- sell
+  Panel
+    id: sellPanel
+    anchors.fill: browsePanel
+    visible: false
+
+    BrevesNote
+      id: sellHint
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('What you are wearing does not show: put it in the backpack first.')
+
+    MarketList
+      id: sellList
+      anchors.top: sellHint.bottom
+      anchors.left: parent.left
+      anchors.right: sellScroll.left
+      anchors.bottom: parent.bottom
+      margin-top: 8
+      vertical-scrollbar: sellScroll
+
+    MythosScrollBar
+      id: sellScroll
+      anchors.top: sellHint.bottom
+      anchors.bottom: parent.bottom
+      margin-top: 6
+      anchors.right: parent.right
+      step: 112
+      pixel-scroll: true
+
+    EmptyNote
+      id: sellEmpty
+      anchors.left: sellList.left
+      anchors.right: sellList.right
+      anchors.verticalCenter: sellList.verticalCenter
+      margin-left: 20
+      margin-right: 20
+      height: 32
+      !text: tr('You have no rare item to sell. Rare items drop from rare monsters.')
+
+  // ---------------------------------------------------------------- my offers
+  Panel
+    id: myPanel
+    anchors.fill: browsePanel
+    visible: false
+
+    ListCaption
+      id: activeTitle
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('For sale and your bids')
+
+    MarketList
+      id: activeList
+      anchors.top: activeTitle.bottom
+      anchors.left: parent.left
+      anchors.right: activeScroll.left
+      margin-top: 2
+      height: 218
+      vertical-scrollbar: activeScroll
+
+    MythosScrollBar
+      id: activeScroll
+      anchors.top: activeTitle.bottom
+      anchors.right: parent.right
+      margin-top: 2
+      height: 218
+      step: 112
+      pixel-scroll: true
+
+    EmptyNote
+      id: activeEmpty
+      anchors.left: activeList.left
+      anchors.right: activeList.right
+      anchors.verticalCenter: activeList.verticalCenter
+      margin-left: 20
+      margin-right: 20
+      height: 32
+      !text: tr('You are selling nothing. Open Sell to put a rare item up for sale.')
+
+    ListCaption
+      id: soldTitle
+      anchors.top: activeList.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 8
+      !text: tr('Sold')
+
+    MarketList
+      id: soldList
+      anchors.top: soldTitle.bottom
+      anchors.left: parent.left
+      anchors.right: soldScroll.left
+      anchors.bottom: parent.bottom
+      margin-top: 2
+      vertical-scrollbar: soldScroll
+
+    MythosScrollBar
+      id: soldScroll
+      anchors.top: soldTitle.bottom
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-top: 2
+      step: 112
+      pixel-scroll: true
+
+    EmptyNote
+      id: soldEmpty
+      anchors.left: soldList.left
+      anchors.right: soldList.right
+      anchors.verticalCenter: soldList.verticalCenter
+      margin-left: 20
+      margin-right: 20
+      height: 32
+      !text: tr('Nothing sold yet.')
+
+  // ---------------------------------------------------------------- details
+  Panel
+    id: details
+    anchors.top: topSep.bottom
+    anchors.left: browsePanel.right
+    anchors.right: parent.right
+    anchors.bottom: bottomSep.top
+    margin-top: 8
+    margin-bottom: 8
+    margin-left: 12
+    padding: 10
+    background-color: #1b1e21
+
+    BrevesNote
+      id: placeholder
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      text-align: center
+      !text: tr('Select an item to see its details.') .. '\n' .. tr('You pay with the gold in your bank.')
+
+    Panel
+      id: content
+      anchors.fill: parent
+      visible: false
+
+      // ------------------------------------------------ the item
+      UIWidget
+        id: stage
+        height: 136
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+
+        UIWidget
+          id: glow
+          anchors.fill: parent
+          image-source: /game_raritymarket/images/glow_wide
+          phantom: true
+
+        UIWidget
+          id: bar
+          height: 2
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          phantom: true
+
+        UIItem
+          id: item
+          size: 96 96
+          anchors.centerIn: parent
+          virtual: true
+          phantom: true
+
+      Label
+        id: name
+        anchors.top: stage.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 10
+        text-align: center
+        text-wrap: true
+        text-auto-resize: true
+        font: Verdana Bold-13px
+
+      // grade and essence
+      Label
+        id: rarity
+        anchors.top: name.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 3
+        height: 15
+        text-align: center
+        font: verdana-11px-antialised
+
+      UIWidget
+        id: sale
+        height: 22
+        anchors.top: rarity.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 8
+        layout:
+          type: horizontalBox
+          fit-children: true
+          spacing: 6
+
+        Label
+          id: price
+          text-auto-resize: true
+          ttf-font: verdana-bold
+          ttf-font-size: 18
+          color: #ffffff
+
+        UIWidget
+          id: gold
+          size: 12 12
+          image-source: /images/game/prey/prey_gold
+          image-rect: 0 6 12 12
+
+      Panel
+        id: lines
+        anchors.top: sale.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 12
+        height: 15
+        layout:
+          type: verticalBox
+          fit-children: true
+          spacing: 2
+
+      // the item's own numbers, in one line
+      Label
+        id: facts
+        anchors.top: lines.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 10
+        height: 15
+        text-align: center
+        font: verdana-11px-antialised
+        color: #c0c0c0
+
+      BrevesNote
+        id: found
+        anchors.top: facts.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 4
+        text-align: center
+
+      // ------------------------------------------------ what can be done
+      // a column that grows upwards from the bottom; what is hidden takes
+      // no room (raritymarket.lua shows the rows a case needs)
+      Panel
+        id: actionBox
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 28
+        layout:
+          type: verticalBox
+          spacing: 5
+          fit-children: true
+
+        MythosSeparator
+          id: actionSep
+
+        Panel
+          id: actionFacts
+          height: 16
+          layout:
+            type: verticalBox
+            fit-children: true
+
+        // Sell: fixed price or auction
+        Panel
+          id: modeRow
+          height: 22
+
+          MythosTab
+            id: modeFixed
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.horizontalCenter
+            margin-right: 2
+            width: 0
+            !text: tr('Fixed price')
+            !tooltip: tr('The first player who pays your price takes it')
+            @onClick: modules.game_raritymarket.setSellMode('fixed')
+
+          MythosTab
+            id: modeAuction
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.left: parent.horizontalCenter
+            anchors.right: parent.right
+            margin-left: 2
+            width: 0
+            !text: tr('Auction')
+            !tooltip: tr('Players bid for a time you choose; the best bid takes it')
+            @onClick: modules.game_raritymarket.setSellMode('auction')
+
+        InputRow
+          id: priceRow
+
+          MythosTextEdit
+            id: priceEdit
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            size: 150 22
+            max-length: 12
+            !placeholder: tr('e.g. 150k')
+            @onTextChange: modules.game_raritymarket.onPriceChanged()
+
+        InputRow
+          id: buyNowRow
+
+          MythosTextEdit
+            id: buyNowEdit
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            size: 150 22
+            max-length: 12
+            !placeholder: tr('optional')
+            @onTextChange: modules.game_raritymarket.onPriceChanged()
+
+        InputRow
+          id: hoursRow
+
+          MythosComboBox
+            id: hoursBox
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            size: 150 22
+
+        Panel
+          id: breakdown
+          height: 16
+          layout:
+            type: verticalBox
+            fit-children: true
+
+        Panel
+          id: buttonRow
+          height: 28
+
+          MarketButton
+            id: actionButton
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            @onClick: modules.game_raritymarket.onAction()
+
+          // an auction's Buy Now, next to Place bid
+          MythosButton
+            id: buyNowButton
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.left: parent.horizontalCenter
+            anchors.right: parent.right
+            margin-left: 3
+            visible: false
+            $disabled:
+              color: #c0c0c055
+            @onClick: modules.game_raritymarket.onBuyNow()
+
+  MythosFootLine
+    id: bottomSep
+
+  Label
+    id: status
+    anchors.left: parent.left
+    anchors.right: closeButton.left
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-right: 10
+    font: verdana-11px-antialised
+
+  MythosCloseButton
+    @onClick: modules.game_raritymarket.hide()

@@ -1,0 +1,187 @@
+TeleportLabel < UILabel
+  font: verdana-11px-rounded
+  color: #fe6500
+  text-auto-resize: true
+  text-align: center
+  phantom: true
+  focusable: false
+  opacity: 0
+
+// the plate of a whole block of hunts ("Level 60 a 155"), read from afar
+TeleportPlate < TeleportLabel
+  font: Verdana Bold-11px
+  color: #e9edf4
+  background-color: #0b0e14b8
+  padding: 3 8 3 8
+
+// over the champions of the events' room
+TeleportTitle < TeleportLabel
+  color: #ffe2b0
+
+// the way to the player's own Linked Task: only words, over and under it
+TeleportOwn < UIWidget
+  width: 160
+  height: 60
+  phantom: true
+  focusable: false
+  opacity: 0
+
+  UILabel
+    id: name
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 14
+    font: verdana-11px-rounded
+    color: #ffd75e
+    text-align: center
+    phantom: true
+    focusable: false
+
+  UILabel
+    id: level
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 14
+    font: verdana-11px-rounded
+    color: #f0e6d0
+    text-align: center
+    phantom: true
+    focusable: false
+
+// under a portal of the events' room: its name, and the hour of the next one
+TeleportEvent < UIWidget
+  phantom: true
+  focusable: false
+  opacity: 0
+
+  UILabel
+    id: title
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    font: verdana-11px-rounded
+    color: #ffffff
+    text-auto-resize: true
+    text-align: center
+    phantom: true
+    focusable: false
+
+  UILabel
+    id: hour
+    anchors.top: title.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 2
+    font: verdana-11px-rounded
+    color: #ffd9a0
+    text-auto-resize: true
+    text-align: center
+    phantom: true
+    focusable: false
+
+// a hole of the hunts' hub, all of it round its middle: a little light far
+// down, what is seen in there, the dark towards the rim, the monster when it
+// comes out, and the words
+TeleportHole < UIWidget
+  size: 160 160
+  phantom: true
+  focusable: false
+  opacity: 0
+
+  UIWidget
+    id: glow
+    anchors.centerIn: parent
+    image-source: /game_tplabels/images/glow
+    image-smooth: true
+    phantom: true
+    focusable: false
+    visible: false
+
+  UIWidget
+    id: mark
+    anchors.centerIn: parent
+    image-source: /game_tplabels/images/own
+    image-smooth: true
+    phantom: true
+    focusable: false
+    visible: false
+
+  UIWidget
+    id: depth
+    anchors.centerIn: parent
+    image-source: /game_tplabels/images/depth
+    image-smooth: true
+    phantom: true
+    focusable: false
+
+  UICreature
+    id: inside
+    anchors.centerIn: parent
+    phantom: true
+    focusable: false
+
+  UIWidget
+    id: rim
+    anchors.centerIn: parent
+    image-source: /game_tplabels/images/rim
+    image-smooth: true
+    phantom: true
+    focusable: false
+
+  UIItem
+    id: prize
+    anchors.centerIn: parent
+    virtual: true
+    always-show-count: false
+    phantom: true
+    focusable: false
+    visible: false
+
+  UICreature
+    id: out
+    anchors.centerIn: parent
+    phantom: true
+    focusable: false
+    visible: false
+
+  UILabel
+    id: level
+    anchors.top: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    font: verdana-11px-rounded
+    color: #ffffff
+    text-auto-resize: true
+    text-align: center
+    phantom: true
+    focusable: false
+
+  UILabel
+    id: heat
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: parent.verticalCenter
+    font: verdana-11px-rounded
+    color: #ffe2a0
+    text-auto-resize: true
+    phantom: true
+    focusable: false
+    visible: false
+
+  UILabel
+    id: name
+    anchors.centerIn: parent
+    font: verdana-11px-rounded
+    color: #f4ead6
+    text-auto-resize: true
+    text-align: center
+    phantom: true
+    focusable: false
+    opacity: 0
+
+// draws each monster once before it is needed (warm, in tplabels.lua)
+TeleportWarm < UICreature
+  anchors.top: parent.top
+  anchors.left: parent.left
+  size: 2 2
+  opacity: 0.02
+  phantom: true
+  focusable: false
