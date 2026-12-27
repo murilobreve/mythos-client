@@ -1,0 +1,598 @@
+// A Trama: the board of the build (trama.lua, board.lua). The board is a
+// picture (a dark box like the Bosses' picture box); around it the window is
+// the kit's: build tabs on top, "Sua build" on the right, the deeds under the
+// board, points and the buttons at the bottom.
+
+TramaTab < MythosTab
+  size: 112 22
+
+TramaSmallButton < MythosButton
+  size: 22 22
+  font: verdana-11px-antialised
+
+// a line of "Sua build": the cell's name, then its one line in grey
+TramaLine < UIWidget
+  height: 34
+  phantom: false
+  change-cursor-image: true
+  cursor: pointer
+  $hover:
+    background-color: #ffffff0c
+  UIWidget
+    id: icon
+    size: 33 30
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 1
+    phantom: true
+  Label
+    id: name
+    anchors.left: icon.right
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-left: 6
+    font: verdana-11px-antialised
+    color: #ffffff
+    text-auto-resize: false
+    height: 14
+    phantom: true
+  Label
+    id: text
+    anchors.left: name.left
+    anchors.right: parent.right
+    anchors.top: name.bottom
+    font: verdana-11px-antialised
+    color: #cdc9c2
+    height: 14
+    phantom: true
+
+// a group of numbers (Ataque, Defesa, Sustento): a row that opens
+TramaGroup < UIButton
+  height: 18
+  font: verdana-11px-antialised
+  color: #c0c0c0
+  text-align: left
+  text-offset: 14 0
+  change-cursor-image: true
+  cursor: pointer
+  background-color: #ffffff08
+  $hover:
+    color: #ffffff
+    background-color: #ffffff14
+  UIWidget
+    id: arrow
+    size: 9 9
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    image-source: /images/ui/icon-arrow7x7-right
+    phantom: true
+  Label
+    id: count
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    font: verdana-11px-antialised
+    color: #cdc9c2
+    text-auto-resize: true
+    phantom: true
+
+// a number of the build: what it is by its icon and words (two lines when
+// long, never cut), the value, and what the last clicks changed
+TramaStat < UIWidget
+  height: 18
+  phantom: false
+  UIWidget
+    id: icon
+    size: 16 16
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 2
+    margin-top: 1
+    phantom: true
+  Label
+    id: name
+    anchors.left: icon.right
+    anchors.top: parent.top
+    margin-left: 5
+    margin-top: 2
+    font: verdana-11px-antialised
+    color: #c0c0c0
+    text-auto-resize: true
+    phantom: true
+  Label
+    id: value
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-right: 4
+    margin-top: 2
+    font: verdana-11px-antialised
+    color: #ffffff
+    text-auto-resize: true
+    phantom: true
+  Label
+    id: diff
+    anchors.right: value.left
+    anchors.top: value.top
+    margin-right: 6
+    font: verdana-11px-antialised
+    text-auto-resize: true
+    visible: false
+    phantom: true
+
+// a smaller bonus of "Sua build": its picture in a hexagon, its card on hover
+TramaMini < UIWidget
+  size: 35 31
+  phantom: false
+  change-cursor-image: true
+  cursor: pointer
+  image-source: /game_trama/images/scene_plate1
+  UIWidget
+    id: icon
+    size: 16 16
+    anchors.centerIn: parent
+    phantom: true
+
+TramaMiniRow < UIWidget
+  height: 33
+  phantom: true
+  layout:
+    type: horizontalBox
+    spacing: 1
+
+// one of the four pictures that say how the window works
+TramaRule < UIWidget
+  width: 138
+  height: 40
+  phantom: true
+  UIWidget
+    id: icon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    phantom: true
+    Label
+      id: text
+      anchors.centerIn: parent
+      margin-top: -1
+      font: verdana-11px-antialised
+      color: #ffffff
+      text-auto-resize: true
+      phantom: true
+  Label
+    id: text
+    anchors.left: icon.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 7
+    font: verdana-11px-antialised
+    color: #d8d4cc
+    text-auto-resize: true
+    phantom: true
+
+// a tag of the filter: its icon, lit while it filters
+TramaTagButton < UIButton
+  size: 29 27
+  change-cursor-image: true
+  cursor: pointer
+  opacity: 0.85
+  border-width: 1
+  border-color: #00000000
+  $hover:
+    opacity: 1
+    border-color: #ffffff60
+    background-color: #ffffff14
+  $on:
+    opacity: 1
+    border-color: #c0c0c0
+    background-color: #ffffff14
+  UIWidget
+    id: icon
+    size: 20 20
+    anchors.centerIn: parent
+    phantom: true
+
+// a deed: a trophy, its name in the tooltip
+TramaDeed < UIWidget
+  size: 22 22
+  margin-left: 3
+
+// the card beside the bonus under the mouse, and the one of its words with
+// Alt held: card.lua fills them
+TramaCard < MythosBox
+  size: 300 120
+  phantom: true
+  focusable: false
+
+TramaTerms < MythosBox
+  size: 236 60
+  phantom: true
+  focusable: false
+
+// a strip over the board (the first sentence, a preview, the way offered)
+TramaStrip < UIWidget
+  height: 30
+  background-color: #000000d8
+  border-width: 1
+  border-color: #00000000
+  padding: 0 8 0 8
+  phantom: false
+
+MythosWindowLarge
+  id: tramaWindow
+  width: 983
+  @onEscape: modules.game_trama.hide()
+
+  TramaTab
+    id: build1
+    anchors.top: parent.top
+    anchors.left: parent.left
+  TramaTab
+    id: build2
+    anchors.top: parent.top
+    anchors.left: prev.right
+    margin-left: 2
+  TramaTab
+    id: build3
+    anchors.top: parent.top
+    anchors.left: prev.right
+    margin-left: 2
+
+  TramaSmallButton
+    id: renameButton
+    anchors.top: parent.top
+    anchors.left: build3.right
+    margin-left: 6
+    @onClick: modules.game_trama.askRename()
+    UIWidget
+      id: icon
+      size: 14 14
+      anchors.centerIn: parent
+      image-source: /game_trama/images/pic_pencil
+      image-smooth: true
+      phantom: true
+
+  MythosInfo
+    id: help
+    anchors.right: parent.right
+    anchors.verticalCenter: build1.verticalCenter
+    size: 18 18
+    text: ?
+    change-cursor-image: true
+    cursor: pointer
+    @onClick: modules.game_trama.showRules()
+
+  MythosButton
+    id: pasteButton
+    anchors.right: help.left
+    anchors.verticalCenter: build1.verticalCenter
+    margin-right: 8
+    size: 100 22
+    @onClick: modules.game_trama.askCode()
+
+  MythosButton
+    id: copyButton
+    anchors.right: pasteButton.left
+    anchors.verticalCenter: build1.verticalCenter
+    margin-right: 4
+    size: 100 22
+    @onClick: modules.game_trama.copyCode()
+
+  UIWidget
+    id: boardBox
+    anchors.top: build1.bottom
+    anchors.left: parent.left
+    anchors.bottom: deeds.top
+    margin-top: 8
+    margin-bottom: 6
+    width: 647
+    background-color: #111010
+    border-width: 1
+    border-color: #000000
+    clipping: true
+
+    UIWidget
+      id: viewport
+      anchors.fill: parent
+      margin: 1
+      clipping: true
+      phantom: false
+
+    TramaStrip
+      id: hint
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      Label
+        id: text
+        anchors.fill: parent
+        font: verdana-11px-antialised
+        color: #ffffff
+        text-align: center
+        phantom: true
+
+    TramaStrip
+      id: banner
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 6
+      Label
+        id: text
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: use.left
+        font: verdana-11px-antialised
+        color: #ffffff
+        phantom: true
+      MythosButton
+        id: close
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        size: 60 20
+        @onClick: modules.game_trama.closePreview()
+      MythosPrimaryButton
+        id: use
+        anchors.right: close.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-right: 4
+        size: 120 20
+        @onClick: modules.game_trama.usePreview()
+
+    TramaStrip
+      id: rules
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 6
+      height: 52
+      UIWidget
+        id: list
+        anchors.left: parent.left
+        anchors.right: ok.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-right: 6
+        height: 40
+        phantom: true
+        layout:
+          type: horizontalBox
+          spacing: 2
+      MythosButton
+        id: ok
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        size: 60 20
+        @onClick: modules.game_trama.closeRules()
+
+  UIWidget
+    id: deeds
+    anchors.left: parent.left
+    anchors.bottom: bottomSep.top
+    margin-bottom: 6
+    width: 560
+    height: 22
+    Label
+      id: caption
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      font: verdana-11px-antialised
+      color: #cdc9c2
+      text-auto-resize: true
+    UIWidget
+      id: list
+      anchors.left: caption.right
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-left: 6
+      layout:
+        type: horizontalBox
+        spacing: 3
+
+  // (off the board: over it they hid a bonus)
+  TramaSmallButton
+    id: homeButton
+    anchors.right: boardBox.right
+    anchors.verticalCenter: deeds.verticalCenter
+    @onClick: modules.game_trama.goHome()
+    UIWidget
+      id: icon
+      size: 12 12
+      anchors.centerIn: parent
+      image-source: /game_trama/images/z3/knot_start
+      phantom: true
+  TramaSmallButton
+    id: zoomIn
+    anchors.right: homeButton.left
+    anchors.verticalCenter: deeds.verticalCenter
+    margin-right: 2
+    text: +
+    @onClick: modules.game_trama.zoomBy(1)
+  TramaSmallButton
+    id: zoomOut
+    anchors.right: zoomIn.left
+    anchors.verticalCenter: deeds.verticalCenter
+    margin-right: 2
+    text: -
+    @onClick: modules.game_trama.zoomBy(-1)
+
+  BrevesSection
+    id: side
+    anchors.top: boardBox.top
+    anchors.left: boardBox.right
+    anchors.right: parent.right
+    anchors.bottom: deeds.bottom
+    margin-left: 8
+
+    UIWidget
+      id: summary
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 210
+      layout:
+        type: verticalBox
+        spacing: 2
+
+    // what the numbers under it are: the caption of the side's second part
+    // (the summary's own height follows its lines: renderSummary)
+    Label
+      id: numbersCaption
+      anchors.top: summary.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 6
+      font: verdana-11px-antialised
+      color: #cdc9c2
+      text-auto-resize: true
+
+    MythosSeparator
+      id: numbersSep
+      anchors.top: numbersCaption.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 3
+
+    // (scrolls: a build's numbers, costs and conditions included, are more
+    // than the room; a cut list hid the conditional costs, QA 2026-12-07)
+    ScrollablePanel
+      id: groups
+      anchors.top: numbersSep.bottom
+      anchors.left: parent.left
+      anchors.right: groupsScroll.left
+      anchors.bottom: filterCaption.top
+      margin-top: 6
+      margin-bottom: 4
+      vertical-scrollbar: groupsScroll
+      layout:
+        type: verticalBox
+        spacing: 1
+
+    MythosScrollBar
+      id: groupsScroll
+      anchors.top: numbersSep.bottom
+      anchors.bottom: filterCaption.top
+      anchors.right: parent.right
+      margin-top: 6
+      margin-bottom: 4
+      step: 16
+      pixels-scroll: true
+
+    MythosTextEdit
+      id: search
+      placeholder: Buscar por nome
+      placeholder-color: #aaa69f
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      @onTextChange: modules.game_trama.onSearch(self:getText())
+
+    UIWidget
+      id: tagRow2
+      anchors.bottom: search.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 6
+      height: 27
+      layout:
+        type: horizontalBox
+        spacing: 2
+
+    UIWidget
+      id: tagRow1
+      anchors.bottom: tagRow2.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 2
+      height: 27
+      layout:
+        type: horizontalBox
+        spacing: 2
+
+    Label
+      id: filterCaption
+      anchors.bottom: tagRow1.top
+      anchors.left: parent.left
+      margin-bottom: 4
+      font: verdana-11px-antialised
+      color: #cdc9c2
+      text-auto-resize: true
+
+  MythosFootLine
+    id: bottomSep
+
+  UIWidget
+    id: pointGem
+    size: 22 22
+    anchors.left: parent.left
+    anchors.verticalCenter: closeButton.verticalCenter
+    image-source: /game_trama/images/pic_point
+    phantom: true
+
+  Label
+    id: pointCount
+    anchors.left: pointGem.right
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-left: 5
+    color: #ffffff
+    ttf-font: verdana-bold
+    ttf-font-size: 20
+    ttf-stroke-width: 1
+    ttf-stroke-color: #000000
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: points
+    anchors.left: pointCount.right
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-left: 6
+    font: verdana-11px-antialised
+    color: #c0c0c0
+    text-auto-resize: true
+
+  // what the board's three looks are (renderLegend); a message takes its place
+  UIWidget
+    id: legend
+    anchors.left: points.right
+    anchors.right: clearButton.left
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-left: 18
+    margin-right: 8
+    height: 22
+    phantom: true
+
+  Label
+    id: message
+    anchors.left: points.right
+    anchors.right: clearButton.left
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-left: 14
+    margin-right: 8
+    height: 28
+    text-align: left
+    text-wrap: true
+    font: verdana-11px-antialised
+    color: #cdc9c2
+
+  MythosCloseButton
+    @onClick: modules.game_trama.hide()
+
+  MythosPrimaryButton
+    id: applyButton
+    anchors.right: closeButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 8
+    @onClick: modules.game_trama.useBuild()
+
+  MythosButton
+    id: undoButton
+    anchors.right: applyButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 8
+    @onClick: modules.game_trama.undo()
+
+  MythosButton
+    id: clearButton
+    anchors.right: undoButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 8
+    @onClick: modules.game_trama.clearAll()
