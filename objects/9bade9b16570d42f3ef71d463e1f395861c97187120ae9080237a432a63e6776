@@ -1,0 +1,489 @@
+// The login screen, in the style of the site (themes/brevesot/style.css): its
+// navy, cream and gold, its Archivo and Cinzel, fields and buttons with plain
+// edges, and the tabs' golden line under the next prize of the level race.
+// Every id the entergame.lua logic looks up is still a direct child of the
+// window; the server/version fields stay hidden (single server client).
+// alvora.lua sets the height: what does not fit is left out.
+
+// (other windows take this one too, by its name)
+BrevesLabel < Label
+  font: verdana-11px-antialised
+  color: #ab9fc6
+
+SiteText < UILabel
+  ttf-font: archivo
+  ttf-font-size: 14
+  color: #bfc2d2
+  text-auto-resize: true
+  phantom: true
+
+SiteLabel < SiteText
+  ttf-font: archivo-semibold
+  color: #fff2da
+
+SiteInput < UITextEdit
+  ttf-font: archivo
+  ttf-font-size: 15
+  color: #fff2da
+  height: 42
+  padding: 11 12 9 12
+  background-color: #1b2035
+  border-width: 1
+  border-color: #666f97
+  selection-color: #271714
+  selection-background-color: #f8d590
+  change-cursor-image: false
+
+  $focus:
+    border-width: 2
+    border-color: #f8d590
+
+SitePasswordInput < SiteInput
+  text-hidden: true
+  padding-right: 42
+
+  UICheckBox
+    id: showPassword
+    size: 20 20
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: -30
+    margin-top: 1
+    image-rect: 0 0 20 20
+    image-source: /images/brevesui/site_eye
+    !tooltip: tr('Show password')
+    @onCheckChange: |
+      self:getParent():setTextHidden(not self:isChecked())
+
+    $!checked:
+      image-clip: 0 0 20 20
+
+    $checked:
+      image-clip: 0 20 20 20
+
+SiteCheckBox < UICheckBox
+  ttf-font: archivo
+  ttf-font-size: 14
+  color: #fff2da
+  size: 18 18
+  text-align: left
+  text-offset: 26 0
+  image-rect: 0 0 18 18
+  image-source: /images/brevesui/site_check
+
+  $!checked:
+    image-clip: 0 0 18 18
+
+  $checked:
+    image-clip: 0 18 18 18
+
+SiteButton < UIButton
+  ttf-font: archivo-extrabold
+  ttf-font-size: 16
+  color: #271714
+  height: 46
+  background-color: #f8d590
+
+  $hover !disabled:
+    background-color: #ffebbc
+
+  $pressed:
+    background-color: #e0bd78
+
+  $disabled:
+    background-color: #2a3150
+    color: #bfc2d2
+
+SiteLink < UIButton
+  ttf-font: archivo-semibold
+  ttf-font-size: 14
+  color: #f8d590
+  text-auto-resize: true
+
+  $hover:
+    color: #ffebbc
+
+// one level of the race: the level, its prize and the line of a tab
+AlvoraGoal < UIWidget
+  size: 80 60
+  anchors.left: parent.left
+  anchors.top: parent.top
+  margin-top: 48
+  focusable: false
+  phantom: true
+
+  UILabel
+    id: tier
+    ttf-font: cinzel-bold
+    ttf-font-size: 20
+    text-auto-resize: true
+    phantom: true
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+
+  SiteText
+    id: prize
+    ttf-font-size: 13
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-left: 8
+    margin-bottom: 11
+
+  SiteText
+    id: claimed
+    ttf-font-size: 13
+    visible: false
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 11
+
+  UIWidget
+    id: coin
+    size: 12 12
+    image-source: /images/store/icon-tibiacoin
+    phantom: true
+    anchors.right: prize.left
+    anchors.verticalCenter: prize.verticalCenter
+    margin-right: 4
+
+  UIWidget
+    id: line
+    height: 2
+    phantom: true
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+
+EnterGameWindow < UIWindow
+  size: 464 566
+  anchors.centerIn: parent
+  color: #00000000
+  padding: 0
+
+ServerListButton < UIButton
+  size: 17 17
+  image-source: /images/topbuttons/minimap
+
+EnterGameWindow
+  id: enterGame
+  &authenticatorEnabled: false
+  &authenticatorHeight: 44
+  &stayLoggedBoxEnabled: false
+  &stayLoggedBoxHeight: 24
+  @onEnter: EnterGame.doLogin()
+
+  UIWidget
+    id: loginCard
+    anchors.fill: parent
+    background-color: #151929f2
+    border-width: 1
+    border-color: #323a58
+    phantom: true
+    focusable: false
+
+  // the site's mark: the crest, a small line and the name
+  UIWidget
+    id: brand
+    size: 156 44
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 24
+    phantom: true
+
+    UIWidget
+      id: crest
+      size: 40 44
+      image-source: /images/brevesui/crest
+      anchors.top: parent.top
+      anchors.left: parent.left
+      phantom: true
+
+    SiteText
+      id: game
+      text: M Y T H O S
+      ttf-font: archivo-semibold
+      ttf-font-size: 11
+      anchors.top: parent.top
+      anchors.left: crest.right
+      margin-left: 14
+      margin-top: -1
+
+    UILabel
+      id: world
+      text: Alvora
+      ttf-font: cinzel-bold
+      ttf-font-size: 26
+      color: #f8d590
+      text-auto-resize: true
+      phantom: true
+      anchors.top: parent.top
+      anchors.left: crest.right
+      margin-left: 13
+      margin-top: 11
+
+  SiteLabel
+    id: emailLabel
+    !text: tr('Account name or email')
+    anchors.top: brand.bottom
+    anchors.left: parent.left
+    margin-top: 18
+    margin-left: 32
+
+  SiteInput
+    id: accountNameTextEdit
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+    margin-left: 32
+    margin-right: 32
+
+  SiteLabel
+    id: passwordLabel
+    !text: tr('Password')
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    margin-top: 12
+
+  SitePasswordInput
+    id: accountPasswordTextEdit
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: accountNameTextEdit.right
+    margin-top: 5
+
+  SiteCheckBox
+    id: rememberEmailBox
+    !text: tr('Remember me')
+    !tooltip: tr('Keep your account and password saved on this computer')
+    width: 160
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    margin-top: 14
+    @onCheckChange: |
+      self:getParent():getChildById('autoLoginBox'):setEnabled(self:isChecked())
+
+  SiteLink
+    id: Forgot_password_email
+    !text: tr('Forgot password?')
+    color: #bfc2d2
+    anchors.right: accountNameTextEdit.right
+    anchors.verticalCenter: rememberEmailBox.verticalCenter
+    @onClick: g_platform.openUrl(Services.website .. '/index.php/account/lost')
+    @onSetup: |
+      self:setVisible(Services ~= nil and Services.website ~= nil)
+
+    $hover:
+      color: #ffebbc
+
+  SiteButton
+    id: enterButton
+    !text: tr('Play')
+    anchors.top: rememberEmailBox.bottom
+    anchors.left: accountNameTextEdit.left
+    anchors.right: accountNameTextEdit.right
+    margin-top: 18
+    @onClick: EnterGame.doLogin()
+
+  SiteText
+    id: newHereLabel
+    !text: tr('New here?')
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    margin-top: 16
+
+  SiteLink
+    id: btnCreateNewAccount
+    !text: tr('Create a free account')
+    anchors.left: prev.right
+    anchors.verticalCenter: prev.verticalCenter
+    margin-left: 6
+    @onClick: EnterGame.createAccount()
+    @onSetup: |
+      self:setVisible(Services ~= nil and (Services.createAccount ~= nil or Services.website ~= nil))
+
+  SiteText
+    id: serverInfoLabel
+    color: #a8e48a
+    anchors.right: accountNameTextEdit.right
+    anchors.verticalCenter: newHereLabel.verticalCenter
+
+  // the level race (alvora.lua)
+  UIWidget
+    id: race
+    anchors.left: accountNameTextEdit.left
+    anchors.right: accountNameTextEdit.right
+    anchors.top: newHereLabel.bottom
+    margin-top: 20
+    height: 168
+    phantom: true
+    focusable: false
+
+    UIWidget
+      id: hair
+      height: 1
+      background-color: #323a58
+      phantom: true
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    SiteText
+      id: title
+      color: #fff2da
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 16
+
+    // who leads, as he is dressed; opens the rankings
+    UIButton
+      id: leader
+      height: 44
+      image-source:
+      focusable: false
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 120
+      visible: false
+
+      UICreature
+        id: doll
+        size: 48 48
+        creature-size: 48
+        creature-center: false
+        phantom: true
+        focusable: false
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+
+      SiteText
+        id: word
+        ttf-font-size: 13
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 4
+        margin-left: 60
+
+      SiteLabel
+        id: name
+        anchors.top: word.bottom
+        anchors.left: word.left
+        margin-top: 1
+
+      SiteText
+        id: level
+        ttf-font: archivo-semibold
+        color: #f8d590
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: parent.right
+
+  // client version and update state, filled by client_updater
+  Panel
+    id: updateStatus
+    height: 16
+    anchors.left: accountNameTextEdit.left
+    anchors.right: accountNameTextEdit.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 16
+    visible: false
+
+    UIWidget
+      id: updateDot
+      size: 8 8
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      background-color: #6b6b6b
+      phantom: true
+
+    SiteText
+      id: updateText
+      ttf-font-size: 13
+      anchors.left: updateDot.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 8
+
+    SiteLink
+      id: updateAction
+      ttf-font-size: 13
+      anchors.left: updateText.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 8
+      visible: false
+
+  // ------------------------------------------ hidden (single-server client)
+  UIWidget
+    id: rememberEmailTip
+    size: 1 1
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+
+  QtCheckBox
+    id: autoLoginBox
+    enabled: false
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+
+  QtCheckBox
+    id: stayLoggedBox
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+
+  QtCheckBox
+    id: httpLoginBox
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+
+  MenuLabel
+    id: serverLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+
+  ServerListButton
+    id: serverListButton
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+    @onClick: EnterGame.showServerList()
+
+  TextEdit
+    id: serverHostTextEdit
+    width: 100
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+
+  MenuLabel
+    id: clientLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+
+  ComboBox
+    id: clientComboBox
+    width: 90
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+    menu-scroll: true
+    menu-height: 125
+    menu-scroll-step: 25
+
+  MenuLabel
+    id: portLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+
+  TextEdit
+    id: serverPortTextEdit
+    text: 7171
+    width: 60
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
